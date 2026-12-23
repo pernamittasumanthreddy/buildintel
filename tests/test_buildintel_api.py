@@ -111,6 +111,18 @@ def test_inventory_transaction_updates_stock_and_alerts(env):
     }, format="json")
     assert bad.status_code == 400
 
+    # Negative / zero quantity rejected
+    zero_tx = c.post("/api/v1/inventory/transactions/", {
+        "material": mat.id, "transaction_type": "purchase", "quantity": -10, "transaction_date": date.today().isoformat(),
+    }, format="json")
+    assert zero_tx.status_code == 400
+
+    # Reorder suggestion endpoint returns low-stock material with positive PO quantity
+    reorders = c.get("/api/v1/inventory/materials/reorder-suggestions/")
+    assert reorders.status_code == 200
+    assert reorders.data["count"] == 1
+    assert reorders.data["results"][0]["suggested_reorder_qty"] > 15
+
 
 @pytest.mark.django_db
 def test_budget_and_expense_flow(env):

@@ -5,8 +5,9 @@ import { api, extractList, getErrorMessage } from '@/services/api';
 import { formatCurrency, formatDate } from '@/utils/format';
 
 export const InventoryPage: React.FC = () => {
-  const [tab, setTab] = useState<'materials' | 'transactions' | 'suppliers'>('materials');
+  const [tab, setTab] = useState<'materials' | 'reorders' | 'transactions' | 'suppliers'>('materials');
   const [materials, setMaterials] = useState<any[]>([]);
+  const [reorders, setReorders] = useState<any[]>([]);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
@@ -19,14 +20,16 @@ export const InventoryPage: React.FC = () => {
   const [txForm, setTxForm] = useState({ material: '', project: '', supplier: '', transaction_type: 'purchase', quantity: 100, transaction_date: new Date().toISOString().slice(0, 10), reference_number: '', notes: '' });
 
   const load = async () => {
-    const [mRes, tRes, sRes, sumRes, pRes] = await Promise.all([
+    const [mRes, rRes, tRes, sRes, sumRes, pRes] = await Promise.all([
       api.get('/inventory/materials/'),
+      api.get('/inventory/materials/reorder-suggestions/'),
       api.get('/inventory/transactions/'),
       api.get('/inventory/suppliers/'),
       api.get('/inventory/materials/summary/'),
       api.get('/projects/'),
     ]);
     setMaterials(extractList(mRes.data));
+    setReorders(extractList(rRes.data));
     setTransactions(extractList(tRes.data));
     setSuppliers(extractList(sRes.data));
     setSummary(sumRes.data);
@@ -81,16 +84,47 @@ export const InventoryPage: React.FC = () => {
       </div>
 
       <div className="flex gap-2 border-b border-charcoal/10">
-        {(['materials', 'transactions', 'suppliers'] as const).map((t) => (
+        {(['materials', 'reorders', 'transactions', 'suppliers'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={`border-b-2 px-4 py-2.5 text-sm font-semibold capitalize transition-colors ${tab === t ? 'border-safety text-charcoal' : 'border-transparent text-charcoal-400 hover:text-charcoal'}`}
           >
-            {t}
+            {t === 'reorders' ? `Reorder Suggestions (${reorders.length})` : t}
           </button>
         ))}
       </div>
+
+      {tab === 'reorders' && (
+        <div className="overflow-x-auto rounded-xl border border-charcoal/10 bg-white shadow-card">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-charcoal/10 bg-offwhite-100 text-[11px] font-bold uppercase tracking-wider text-charcoal-500">
+              <tr>
+                <th className="px-4 py-3">SKU</th><th className="px-4 py-3">Material</th>
+                <th className="px-4 py-3 text-right">Available</th><th className="px-4 py-3 text-right">Min Level</th>
+                <th className="px-4 py-3 text-right">Shortfall</th><th className="px-4 py-3 text-right">Suggested PO</th>
+                <th className="px-4 py-3 text-right">Est. Cost</th><th className="px-4 py-3">Supplier</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-charcoal/5">
+              {reorders.length === 0 ? (
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-xs text-charcoal-400">All materials are stocked above minimum thresholds.</td></tr>
+              ) : reorders.map((r) => (
+                <tr key={r.id} className="hover:bg-offwhite-50">
+                  <td className="px-4 py-3 font-mono text-xs text-charcoal-500">{r.sku}</td>
+                  <td className="px-4 py-3 font-semibold text-charcoal">{r.name}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-safety-700">{r.available_quantity} {r.unit}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-charcoal-400">{r.minimum_stock_level}</td>
+                  <td className="px-4 py-3 text-right font-bold tabular-nums text-safety-700">{r.shortfall}</td>
+                  <td className="px-4 py-3 text-right font-bold tabular-nums text-forest-700">{r.suggested_reorder_qty} {r.unit}</td>
+                  <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatCurrency(r.estimated_cost)}</td>
+                  <td className="px-4 py-3 text-xs text-charcoal-500">{r.supplier_name}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {tab === 'materials' && (
         <div className="overflow-x-auto rounded-xl border border-charcoal/10 bg-white shadow-card">

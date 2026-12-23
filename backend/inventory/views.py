@@ -48,6 +48,34 @@ class MaterialViewSet(viewsets.ModelViewSet):
         qs = self.get_queryset().filter(available_quantity__lte=F("minimum_stock_level"))
         return Response(MaterialSerializer(qs, many=True).data)
 
+    @action(detail=False, methods=["get"], url_path="reorder-suggestions")
+    def reorder_suggestions(self, request):
+        """Calculate suggested PO quantities for low-stock materials using min threshold + recent consumption."""
+        qs = self.get_queryset().filter(available_quantity__lte=F("minimum_stock_level"))
+        suggestions = []
+        for mat in qs:
+            consumed = (
+                InventoryTransaction.objects.filter(material=mat, transaction_type="consumption")
+                .aggregate(total=Sum("quantity"))["total"] or 0
+            )
+            shortfall = max(float(mat.minimum_stock_level) - float(mat.available_quantity), 0.0)
+            avg_buffer = max(float(consumed) * 0.25, float(mat.minimum_stock_level) * 0.2)
+            suggested_qty = round(shortfall + avg_buffer, 1)
+            est_cost = round(suggested_qty * float(mat.unit_price), 2)
+            suggestions.append({
+                "id": mat.id,
+                "sku": mat.sku,
+                "name": mat.name,
+                "unit": mat.unit,
+                "available_quantity": float(mat.available_quantity),
+                "minimum_stock_level": float(mat.minimum_stock_level),
+                "shortfall": round(shortfall, 1),
+                "suggested_reorder_qty": suggested_qty,
+                "estimated_cost": est_cost,
+                "supplier_name": mat.primary_supplier.name if mat.primary_supplier else "Unassigned",
+            })
+        return Response({"count": len(suggestions), "results": suggestions})
+
     @action(detail=False, methods=["get"])
     def summary(self, request):
         qs = self.get_queryset()

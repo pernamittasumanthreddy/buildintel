@@ -54,5 +54,10 @@ class InventoryTransactionSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["total_cost", "recorded_by", "created_at"]
 
+    def validate_quantity(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Quantity must be greater than zero.")
+        return value
+
     def get_recorded_by_name(self, obj):
         return obj.recorded_by.full_name if obj.recorded_by else "System"
