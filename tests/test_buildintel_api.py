@@ -169,6 +169,18 @@ def test_labour_and_equipment_crud(env):
         "employee_code": "W-1", "full_name": "John Doe", "category": "Mason", "daily_wage": 200,
     }, format="json")
     assert w.status_code == 201
+    wid = w.data["id"]
+
+    # Bulk attendance creation + idempotent update
+    bulk = c.post("/api/v1/labour/attendance/bulk-mark/", {
+        "project": env["project"].id,
+        "date": date.today().isoformat(),
+        "entries": [{"labourer": wid, "status": "overtime", "hours_worked": 8, "overtime_hours": 2}],
+    }, format="json")
+    assert bulk.status_code == 200
+    assert bulk.data["updated"] == 1
+    assert bulk.data["results"][0]["status"] == "overtime"
+
     eq = c.post("/api/v1/equipment/assets/", {
         "asset_code": "EQ-1", "name": "Excavator 1", "category": "Excavator", "daily_rental_rate": 900, "utilization_percent": 35,
     }, format="json")
