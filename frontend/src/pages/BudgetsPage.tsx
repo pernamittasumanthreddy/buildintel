@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Edit3, Plus, Wallet } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Button, Field, MetricTile, Modal, PageHeader, ProgressBar, inputCls } from '@/components/ui';
+import { Button, Field, MetricTile, Modal, PageHeader, ProgressBar, StatusBadge, inputCls } from '@/components/ui';
 import { api, extractList, getErrorMessage } from '@/services/api';
 import { formatCurrency, formatDate } from '@/utils/format';
 
@@ -128,7 +128,7 @@ export const BudgetsPage: React.FC = () => {
         <div className="border-b border-charcoal/10 px-5 py-3 font-display text-sm font-bold text-charcoal">Recent Expense Ledger</div>
         <table className="w-full text-left text-sm">
           <thead className="border-b border-charcoal/10 bg-offwhite-100 text-[11px] font-bold uppercase tracking-wider text-charcoal-500">
-            <tr><th className="px-4 py-3">Date</th><th className="px-4 py-3">Project</th><th className="px-4 py-3">Category</th><th className="px-4 py-3">Description</th><th className="px-4 py-3">Invoice</th><th className="px-4 py-3 text-right">Amount</th></tr>
+            <tr><th className="px-4 py-3">Date</th><th className="px-4 py-3">Project</th><th className="px-4 py-3">Category</th><th className="px-4 py-3">Description</th><th className="px-4 py-3">Invoice</th><th className="px-4 py-3 text-right">Amount</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Action</th></tr>
           </thead>
           <tbody className="divide-y divide-charcoal/5">
             {expenses.slice(0, 20).map((ex) => (
@@ -139,6 +139,12 @@ export const BudgetsPage: React.FC = () => {
                 <td className="px-4 py-3 text-xs text-charcoal">{ex.title}<div className="text-[11px] text-charcoal-400">{ex.vendor}</div></td>
                 <td className="px-4 py-3 font-mono text-xs text-charcoal-400">{ex.invoice_number || '—'}</td>
                 <td className="px-4 py-3 text-right font-bold tabular-nums">{formatCurrency(ex.amount)}</td>
+                <td className="px-4 py-3"><StatusBadge status={ex.is_approved ? 'active' : 'warning'} label={ex.is_approved ? 'Approved' : 'Pending'} /></td>
+                <td className="px-4 py-3 text-right">
+                  <Button size="sm" variant="ghost" onClick={async () => { await api.patch(`/budgets/expenses/${ex.id}/`, { is_approved: !ex.is_approved }); load(); }}>
+                    {ex.is_approved ? 'Flag' : 'Approve'}
+                  </Button>
+                </td>
               </tr>
             ))}
           </tbody>
