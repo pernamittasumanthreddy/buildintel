@@ -21,28 +21,46 @@ export const FinancialAnalyticsPage: React.FC = () => {
   const [projects, setProjects] = useState<any[]>([]);
   const [projectId, setProjectId] = useState('');
   const [category, setCategory] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [exportMsg, setExportMsg] = useState('');
 
   const load = async () => {
     const params: Record<string, string> = {};
     if (projectId) params.project = projectId;
     if (category) params.category = category;
+    if (dateFrom) params.date_from = dateFrom;
+    if (dateTo) params.date_to = dateTo;
     const [aRes, pRes] = await Promise.all([api.get('/analytics/financial/', { params }), api.get('/projects/')]);
     setData(aRes.data);
     setProjects(extractList(pRes.data));
   };
 
-  useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [projectId, category]);
+  useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [projectId, category, dateFrom, dateTo]);
 
   const exportReport = async (reportType: string, fmt: 'pdf' | 'xlsx' | 'csv') => {
-    const params: Record<string, string> = { export_format: fmt };
-    if (projectId) params.project = projectId;
-    const res = await api.get(`/analytics/reports/${reportType}/`, { params, responseType: 'blob' });
-    const url = window.URL.createObjectURL(new Blob([res.data]));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `buildintel_${reportType}.${fmt}`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+    setExportMsg('');
+    try {
+      const params: Record<string, string> = { export_format: fmt };
+      if (projectId) params.project = projectId;
+      const res = await api.get(`/analytics/reports/${reportType}/`, { params, responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `buildintel_${reportType}.${fmt}`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+      setExportMsg(`Exported buildintel_${reportType}.${fmt}`);
+    } catch {
+      setExportMsg(`Failed to export ${reportType} (${fmt.toUpperCase()}).`);
+    }
+  };
+
+  const resetFilters = () => {
+    setProjectId('');
+    setCategory('');
+    setDateFrom('');
+    setDateTo('');
   };
 
   if (!data) return <div className="h-64 animate-pulse rounded-xl bg-white" />;
@@ -55,16 +73,27 @@ export const FinancialAnalyticsPage: React.FC = () => {
         subtitle="Filter expenditure across projects and categories, analyze variance, and export formatted PDF, Excel, or CSV reports."
       />
 
-      <div className="flex flex-wrap gap-3">
-        <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className={`${inputCls} w-64`}>
+      <div className="flex flex-wrap items-center gap-3">
+        <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className={`${inputCls} w-60`}>
           <option value="">All Projects</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{p.code} — {p.name}</option>)}
         </select>
-        <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${inputCls} w-48`}>
+        <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${inputCls} w-44`}>
           <option value="">All Categories</option>
           {['material', 'labour', 'equipment', 'transport', 'contractor', 'misc', 'contingency'].map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
+        <input type="date" aria-label="Start date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={`${inputCls} w-40`} />
+        <input type="date" aria-label="End date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={`${inputCls} w-40`} />
+        {(projectId || category || dateFrom || dateTo) && (
+          <Button size="sm" variant="ghost" onClick={resetFilters}>Clear Filters</Button>
+        )}
       </div>
+
+      {exportMsg && (
+        <div className="rounded-lg border border-forest-200 bg-forest-50 px-4 py-2 text-xs font-semibold text-forest-700">
+          {exportMsg}
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricTile label="Total Budget" value={formatCurrency(data.summary.total_budget, true)} />
