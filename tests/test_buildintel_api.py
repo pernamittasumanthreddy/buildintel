@@ -188,6 +188,16 @@ def test_labour_and_equipment_crud(env):
     assert bulk.data["updated"] == 1
     assert bulk.data["results"][0]["status"] == "overtime"
 
+    # Generate payroll from logged attendance (8h @ $25 + 2h OT @ $37.50 = $275.00)
+    payroll = c.post("/api/v1/labour/wages/generate-payroll/", {
+        "project": env["project"].id,
+        "period_start": date.today().isoformat(),
+        "period_end": date.today().isoformat(),
+    }, format="json")
+    assert payroll.status_code == 201
+    assert payroll.data["generated"] == 1
+    assert float(payroll.data["results"][0]["net_amount"]) == 275.0
+
     eq = c.post("/api/v1/equipment/assets/", {
         "asset_code": "EQ-1", "name": "Excavator 1", "category": "Excavator", "daily_rental_rate": 900, "utilization_percent": 35,
     }, format="json")
