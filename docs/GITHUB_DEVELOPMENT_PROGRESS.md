@@ -4,11 +4,11 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 
 ## Repository Metrics (Verified Baseline & Running Totals)
 
-| Metric | Baseline (Start) | Current (After Batch 2) | Target |
+| Metric | Baseline (Start) | Current (After Batch 3) | Target |
 | :--- | ---: | ---: | ---: |
-| Total Commits on `main` | 14 | 38 | 100+ |
-| Total Pull Requests Created | 0 | 10 | 100+ |
-| Merged Pull Requests | 0 | 10 | 100+ |
+| Total Commits on `main` | 14 | 50 | 100+ |
+| Total Pull Requests Created | 0 | 15 | 100+ |
+| Merged Pull Requests | 0 | 15 | 100+ |
 | Open Pull Requests | 0 | 0 | — |
 
 > **Policy:** Every commit and PR must represent real, tested software development—no empty commits, no duplicate PRs, and no artificial LOC inflation.
@@ -32,6 +32,16 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 | 8 | `feature/equipment-assignment-ui` | Project assignment modal & maintenance completion toggle in `EquipmentPage` | `feature`, `enhancement` | Merged (PR #8) |
 | 9 | `feature/contractor-agreements-ui` | Create agreement & record payment modals in `ContractorsPage` | `feature`, `enhancement` | Merged (PR #9) |
 | 10 | `feature/document-filter-preview` | Project/category/search filters & inline image/PDF preview modal in `DocumentsPage` | `feature`, `enhancement` | Merged (PR #10) |
+
+## Batch 3 — Scheduling, Alerts, Finance, Budgets & RBAC Admin
+
+| # | Branch | Scope | Labels | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| 11 | `feature/scheduling-add-activity` | Add Activity modal with predecessor dependency & combined progress update | `feature`, `enhancement` | Merged (PR #11) |
+| 12 | `feature/notifications-filters` | Severity/type/unread filters, empty state & dismiss action | `feature`, `enhancement` | Merged (PR #12) |
+| 13 | `feature/financial-date-filters` | Date-range filter inputs, Clear Filters & export feedback banner | `feature`, `enhancement` | Merged (PR #13) |
+| 14 | `feature/budget-editor-modal` | Interactive 7-category budget editor modal + sync regression test | `feature`, `testing` | Merged (PR #14) |
+| 15 | `feature/admin-role-matrix` | Live Role Permissions Matrix tab & Create Organization modal | `feature`, `security` | Merged (PR #15) |
 
 ## Pending Backlog Toward 100+ Genuine Commits & PRs
 - `feature/authentication`: refresh-token expiry tests, profile avatar selector, password strength meter
