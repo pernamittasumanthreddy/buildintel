@@ -146,3 +146,13 @@ class WageRecordViewSet(viewsets.ModelViewSet):
             )
             created.append(rec)
         return Response({"generated": len(created), "results": WageRecordSerializer(created, many=True).data}, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"], url_path="mark-paid")
+    def mark_paid(self, request, pk=None):
+        """Mark a pending wage record as paid with the current date."""
+        from django.utils import timezone
+        record = self.get_object()
+        record.payment_status = "paid"
+        record.paid_date = timezone.now().date()
+        record.save(update_fields=["payment_status", "paid_date", "updated_at"])
+        return Response(WageRecordSerializer(record).data)

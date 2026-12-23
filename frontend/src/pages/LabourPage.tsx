@@ -158,7 +158,7 @@ export const LabourPage: React.FC = () => {
         <div className="overflow-x-auto rounded-xl border border-charcoal/10 bg-white shadow-card">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-charcoal/10 bg-offwhite-100 text-[11px] font-bold uppercase tracking-wider text-charcoal-500">
-              <tr><th className="px-4 py-3">Worker</th><th className="px-4 py-3">Project</th><th className="px-4 py-3">Period</th><th className="px-4 py-3 text-right">Hours</th><th className="px-4 py-3 text-right">Net Wage</th><th className="px-4 py-3">Status</th></tr>
+              <tr><th className="px-4 py-3">Worker</th><th className="px-4 py-3">Project</th><th className="px-4 py-3">Period</th><th className="px-4 py-3 text-right">Hours</th><th className="px-4 py-3 text-right">Net Wage</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Action</th></tr>
             </thead>
             <tbody className="divide-y divide-charcoal/5">
               {wages.map((g) => (
@@ -169,6 +169,13 @@ export const LabourPage: React.FC = () => {
                   <td className="px-4 py-3 text-right tabular-nums">{g.total_hours}h (+{g.overtime_hours} OT)</td>
                   <td className="px-4 py-3 text-right font-bold tabular-nums">{formatCurrency(g.net_amount)}</td>
                   <td className="px-4 py-3"><StatusBadge status={g.payment_status} /></td>
+                  <td className="px-4 py-3 text-right">
+                    {g.payment_status !== 'paid' && (
+                      <Button size="sm" variant="secondary" onClick={async () => { await api.post(`/labour/wages/${g.id}/mark-paid/`); load(); }}>
+                        Mark Paid
+                      </Button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
