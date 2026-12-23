@@ -1,0 +1,47 @@
+# BuildIntel — GitHub Development Progress
+
+Tracks verified Git commits, pull requests, feature branches, module completion, and test results for [`pernamittasumanthreddy/buildintel`](https://github.com/pernamittasumanthreddy/buildintel).
+
+## Repository Metrics (Verified Baseline & Running Totals)
+
+| Metric | Baseline (Start) | Current | Target |
+| :--- | ---: | ---: | ---: |
+| Total Commits on `main` | 14 | 14 (updating per merged PR) | 100+ |
+| Total Pull Requests Created | 0 | 0 (updating per PR) | 100+ |
+| Merged Pull Requests | 0 | 0 | 100+ |
+| Open Pull Requests | 0 | 0 | — |
+
+> **Policy:** Every commit and PR must represent real, tested software development—no empty commits, no duplicate PRs, and no artificial LOC inflation.
+
+## Batch 1 — Foundation, Real Bug Fixes & Core Workflow Gaps
+
+| # | Branch | Scope | Labels | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `docs/github-workflow-and-progress` | PR template, issue templates, progress tracker | `documentation`, `enhancement` | In Progress |
+| 2 | `fix/budget-queryset-ordering` | Default ordering on `Budget`, eliminate DRF pagination & WhiteNoise warnings | `bug`, `performance` | Planned |
+| 3 | `fix/ml-equipment-utilization-features` | Expose observable fleet utilization features & improve `equipment_utilization` R² | `feature`, `enhancement` | Planned |
+| 4 | `feature/inventory-reorder-suggestions` | Add inventory reorder suggestion endpoint, positive-qty validation, UI tab & tests | `feature`, `testing` | Planned |
+| 5 | `feature/project-detail-page` | Dedicated `/projects/:id` view with milestones, tasks, members, issues, history | `feature`, `enhancement` | Planned |
+
+## Pending Backlog Toward 100+ Genuine Commits & PRs
+- `feature/authentication`: refresh-token expiry tests, profile avatar selector, password strength meter
+- `feature/role-management`: role permission matrix UI for Super Admin
+- `feature/project-management`: inline milestone creation, task status board, member assignment modal
+- `feature/labour-management`: bulk daily attendance sheet, monthly payroll summary chart
+- `feature/equipment-allocation`: equipment assignment modal, maintenance completion toggle
+- `feature/budget-estimation`: interactive budget editor form, contingency alert threshold config
+- `feature/cost-prediction`: scenario comparison view, CSV historical dataset upload UI
+- `feature/delay-prediction`: critical-path delay waterfall visualization
+- `feature/resource-forecasting`: one-click PO draft generation from shortage forecast
+- `feature/schedule-management`: add/edit schedule activity form & dependency selector
+- `feature/contractor-management`: agreement creation & payment recording modals
+- `feature/document-management`: category filter bar & inline image/PDF preview modal
+- `feature/financial-analytics`: date-range filter inputs & export toast notifications
+- `feature/notifications`: severity/type filters & notification preferences
+- `feature/testing`: Vitest frontend unit tests & expanded Django permission/regression tests
+- `feature/security-improvements`: rate-limit config, CSV formula-injection sanitization in exporters
+
+## Test Verification Baseline
+- Backend & ML (`pytest tests -v`): **9 passed, 0 failed**
+- Frontend (`tsc && vite build`): **0 errors**
+- ML note: `equipment_utilization` baseline R² was `0.3153` (targeted for fix in PR #3).
