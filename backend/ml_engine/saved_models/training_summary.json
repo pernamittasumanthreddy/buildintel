@@ -1,7 +1,7 @@
 [
   {
     "model_type": "cost_overrun",
-    "version": "v202612230450",
+    "version": "v202612230951",
     "algorithm": "XGBoost Regressor + Logistic Regression Classifier",
     "artifact_path": "C:\\Users\\BABI\\Desktop\\elevateiq\\building\\backend\\ml_engine\\saved_models\\cost_overrun.joblib",
     "data_source": "synthetic_development",
@@ -35,7 +35,7 @@
   },
   {
     "model_type": "delay",
-    "version": "v202612230450",
+    "version": "v202612230951",
     "algorithm": "Random Forest Regressor + Random Forest Classifier",
     "artifact_path": "C:\\Users\\BABI\\Desktop\\elevateiq\\building\\backend\\ml_engine\\saved_models\\delay.joblib",
     "data_source": "synthetic_development",
@@ -69,7 +69,7 @@
   },
   {
     "model_type": "material_demand",
-    "version": "v202612230450",
+    "version": "v202612230951",
     "algorithm": "Multi-Output Random Forest Regressor",
     "artifact_path": "C:\\Users\\BABI\\Desktop\\elevateiq\\building\\backend\\ml_engine\\saved_models\\material_demand.joblib",
     "data_source": "synthetic_development",
@@ -114,7 +114,7 @@
   },
   {
     "model_type": "labour_requirement",
-    "version": "v202612230450",
+    "version": "v202612230951",
     "algorithm": "Random Forest Regressor",
     "artifact_path": "C:\\Users\\BABI\\Desktop\\elevateiq\\building\\backend\\ml_engine\\saved_models\\labour_requirement.joblib",
     "data_source": "synthetic_development",
@@ -138,26 +138,28 @@
   },
   {
     "model_type": "equipment_utilization",
-    "version": "v202612230450",
+    "version": "v202612230951",
     "algorithm": "Random Forest Regressor",
     "artifact_path": "C:\\Users\\BABI\\Desktop\\elevateiq\\building\\backend\\ml_engine\\saved_models\\equipment_utilization.joblib",
     "data_source": "synthetic_development",
     "training_samples": 850,
     "metrics": {
       "regression": {
-        "mae": 6.545,
-        "rmse": 8.168,
-        "r2": 0.3153
+        "mae": 4.63,
+        "rmse": 5.843,
+        "r2": 0.6496
       }
     },
     "feature_importance": {
-      "downtime_hours": 0.3044,
-      "assigned_machines": 0.2197,
-      "site_workers": 0.1908,
-      "current_progress": 0.1146,
-      "area_sqft": 0.0732,
-      "planned_hours_per_day": 0.0631,
-      "project_type_enc": 0.0342
+      "workers_per_machine": 0.3229,
+      "active_hours_ratio": 0.286,
+      "downtime_hours": 0.2262,
+      "current_progress": 0.0515,
+      "site_workers": 0.0291,
+      "planned_hours_per_day": 0.0253,
+      "area_sqft": 0.0252,
+      "assigned_machines": 0.0184,
+      "project_type_enc": 0.0154
     },
     "limitations": "Simulated fleet utilization model. Retrain with telematics and daily operator logs for site-specific accuracy."
   }

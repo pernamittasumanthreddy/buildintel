@@ -173,6 +173,7 @@ def generate_synthetic_datasets(output_dir: Path, n_samples: int = 850, seed: in
         "current_progress": np.round(current_progress, 1),
         "downtime_hours": np.round(eq_downtime, 1),
         "planned_hours_per_day": np.round(rng.uniform(6, 12, size=n_samples), 1),
+        "active_hours_ratio": np.round(resource_utilization, 3),
         "utilization_percent": np.round(util_pct, 1),
         "data_source": "synthetic_development",
     })

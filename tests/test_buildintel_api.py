@@ -196,6 +196,7 @@ def test_ml_prediction_apis(env):
     assert r2.status_code == 201
     assert "estimated_delay_days" in r2.data["output_data"]
 
-    r3 = c.post("/api/v1/ml/predict/resources/", {"project_id": env["project"].id, "area_sqft": 40000, "floors": 6}, format="json")
+    r3 = c.post("/api/v1/ml/predict/resources/", {"project_id": env["project"].id, "area_sqft": 40000, "floors": 6, "active_hours_ratio": 0.85}, format="json")
     assert r3.status_code == 201
     assert "material_requirements" in r3.data["output_data"]
+    assert 10 <= r3.data["output_data"]["predicted_equipment_utilization_percent"] <= 99
