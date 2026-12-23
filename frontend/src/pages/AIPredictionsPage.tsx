@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Sparkles,
   TrendingUp,
+  Upload,
 } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Button, Field, Modal, PageHeader, StatusBadge, inputCls } from '@/components/ui';
@@ -19,11 +20,15 @@ import { formatCurrency, formatDate } from '@/utils/format';
 
 export const AIPredictionsPage: React.FC = () => {
   const { user } = useAuth();
-  const [tab, setTab] = useState<'cost' | 'delay' | 'resources' | 'models' | 'history'>('cost');
+  const [tab, setTab] = useState<'cost' | 'delay' | 'resources' | 'models' | 'datasets' | 'history'>('cost');
   const [projects, setProjects] = useState<Project[]>([]);
   const [models, setModels] = useState<MLModelVersion[]>([]);
+  const [datasets, setDatasets] = useState<any[]>([]);
   const [history, setHistory] = useState<MLPrediction[]>([]);
   const [activePred, setActivePred] = useState<MLPrediction | null>(null);
+  const [dsFile, setDsFile] = useState<File | null>(null);
+  const [dsModelType, setDsModelType] = useState('cost_overrun');
+  const [dsLabel, setDsLabel] = useState('historical_import');
   const [running, setRunning] = useState(false);
   const [retraining, setRetraining] = useState(false);
   const [msg, setMsg] = useState('');
@@ -50,11 +55,14 @@ export const AIPredictionsPage: React.FC = () => {
   });
 
   const load = async () => {
-    const [p, m, h] = await Promise.all([api.get('/projects/'), api.get('/ml/models/'), api.get('/ml/history/')]);
+    const [p, m, h, d] = await Promise.all([
+      api.get('/projects/'), api.get('/ml/models/'), api.get('/ml/history/'), api.get('/ml/datasets/'),
+    ]);
     const pList = extractList<Project>(p.data);
     setProjects(pList);
     setModels(extractList<MLModelVersion>(m.data).filter((x) => x.is_active));
     setHistory(extractList<MLPrediction>(h.data));
+    setDatasets(extractList<any>(d.data));
     if (!costForm.project_id && pList.length) {
       const p0 = pList[0];
       setCostForm((f) => ({ ...f, project_id: String(p0.id), project_type: p0.project_type, initial_budget: Number(p0.estimated_budget), area_sqft: Number(p0.area_sqft), duration_days: p0.estimated_duration_days, progress_percent: Number(p0.completion_percent), historical_expenditure: p0.actual_spent || Number(p0.estimated_budget) * 0.4 }));
@@ -84,6 +92,21 @@ export const AIPredictionsPage: React.FC = () => {
       load();
     } catch (error) { setErr(getErrorMessage(error)); }
     finally { setRetraining(false); }
+  };
+
+  const handleDatasetUpload = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr(''); setMsg('');
+    if (!dsFile) { setErr('Please select a CSV dataset file.'); return; }
+    const fd = new FormData();
+    fd.append('model_type', dsModelType);
+    fd.append('data_label', dsLabel);
+    fd.append('file', dsFile);
+    try {
+      const { data } = await api.post('/ml/datasets/', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      setMsg(`Uploaded ${data.row_count} rows (${data.is_valid ? 'Valid schema' : 'Validation issues found'}).`);
+      setDsFile(null);
+      load();
+    } catch (error) { setErr(getErrorMessage(error)); }
   };
 
   return (
@@ -120,6 +143,7 @@ export const AIPredictionsPage: React.FC = () => {
           { key: 'delay', label: 'Delay Forecast' },
           { key: 'resources', label: 'Resource Demand' },
           { key: 'models', label: `Model Metrics (${models.length})` },
+          { key: 'datasets', label: `Datasets (${datasets.length})` },
           { key: 'history', label: `History (${history.length})` },
         ].map((t) => (
           <button key={t.key} onClick={() => setTab(t.key as any)} className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${tab === t.key ? 'border-safety text-charcoal' : 'border-transparent text-charcoal-400 hover:text-charcoal'}`}>
@@ -314,6 +338,52 @@ export const AIPredictionsPage: React.FC = () => {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Historical Dataset Upload & Validation Tab */}
+      {tab === 'datasets' && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <form onSubmit={handleDatasetUpload} className="space-y-4 rounded-xl border border-charcoal/10 bg-white p-6 shadow-card lg:col-span-5">
+            <h3 className="flex items-center gap-2 font-display text-base font-bold text-charcoal"><Upload className="h-4 w-4 text-safety" /> Import Historical CSV</h3>
+            <p className="text-xs text-charcoal-400">Upload verified historical project CSVs. Files are automatically validated for required columns, nulls, and minimum row count before training.</p>
+            <Field label="Target Model">
+              <select className={inputCls} value={dsModelType} onChange={(e) => setDsModelType(e.target.value)}>
+                <option value="cost_overrun">Cost Overrun</option>
+                <option value="delay">Construction Delay</option>
+                <option value="material_demand">Material Demand</option>
+                <option value="labour_requirement">Labour Requirement</option>
+                <option value="equipment_utilization">Equipment Utilization</option>
+              </select>
+            </Field>
+            <Field label="Dataset Label"><input className={inputCls} value={dsLabel} onChange={(e) => setDsLabel(e.target.value)} placeholder="q4_2026_historical" /></Field>
+            <Field label="CSV File"><input type="file" accept=".csv" required onChange={(e) => setDsFile(e.target.files?.[0] || null)} className={inputCls} /></Field>
+            <Button type="submit" variant="accent" className="w-full"><Upload className="h-4 w-4" /> Validate & Import CSV</Button>
+          </form>
+
+          <div className="overflow-x-auto rounded-xl border border-charcoal/10 bg-white p-5 shadow-card lg:col-span-7">
+            <h3 className="mb-3 font-display text-base font-bold text-charcoal">Uploaded Datasets</h3>
+            {datasets.length === 0 ? (
+              <p className="py-10 text-center text-xs text-charcoal-400">No custom historical datasets uploaded yet. Active models use clearly labeled synthetic development data.</p>
+            ) : (
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-charcoal/10 text-[10px] font-bold uppercase text-charcoal-400">
+                  <tr><th className="py-2">Model</th><th className="py-2">Label</th><th className="py-2 text-right">Rows</th><th className="py-2">Status</th><th className="py-2">Missing Cols</th></tr>
+                </thead>
+                <tbody className="divide-y divide-charcoal/5">
+                  {datasets.map((d) => (
+                    <tr key={d.id}>
+                      <td className="py-2.5 font-semibold text-charcoal">{d.model_type}</td>
+                      <td className="py-2.5 text-charcoal-500">{d.data_label}</td>
+                      <td className="py-2.5 text-right tabular-nums">{d.row_count}</td>
+                      <td className="py-2.5"><StatusBadge status={d.is_valid ? 'active' : 'warning'} label={d.is_valid ? 'Valid' : 'Invalid'} /></td>
+                      <td className="py-2.5 font-mono text-[11px] text-safety-700">{(d.validation_report?.missing_required_columns || []).join(', ') || 'None'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         </div>
       )}
 
