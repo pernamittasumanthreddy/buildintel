@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Archive, Building2, Edit3, MapPin, Plus, Search, Trash2 } from 'lucide-react';
+import { Archive, Building2, Download, Edit3, MapPin, Plus, Search, Trash2 } from 'lucide-react';
 import { Button, EmptyState, Field, Modal, PageHeader, ProgressBar, StatusBadge, inputCls } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { api, extractList, getErrorMessage } from '@/services/api';
@@ -97,6 +97,19 @@ export const ProjectsPage: React.FC = () => {
     load();
   };
 
+  const handleExport = async (fmt: 'pdf' | 'csv') => {
+    const res = await api.get('/analytics/reports/project-progress/', {
+      params: { export_format: fmt },
+      responseType: 'blob',
+    });
+    const url = window.URL.createObjectURL(new Blob([res.data]));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `buildintel_projects.${fmt}`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+  };
+
   return (
     <div>
       <PageHeader
@@ -104,11 +117,15 @@ export const ProjectsPage: React.FC = () => {
         title="Construction Projects"
         subtitle="Create, manage, track milestones, monitor completion percentages, and archive builds across your organization."
         actions={
-          canEdit && (
-            <Button variant="accent" onClick={openCreate}>
-              <Plus className="h-4 w-4" /> New Project
-            </Button>
-          )
+          <>
+            <Button variant="secondary" onClick={() => handleExport('csv')}><Download className="h-4 w-4" /> CSV</Button>
+            <Button variant="secondary" onClick={() => handleExport('pdf')}><Download className="h-4 w-4" /> PDF</Button>
+            {canEdit && (
+              <Button variant="accent" onClick={openCreate}>
+                <Plus className="h-4 w-4" /> New Project
+              </Button>
+            )}
+          </>
         }
       />
 
