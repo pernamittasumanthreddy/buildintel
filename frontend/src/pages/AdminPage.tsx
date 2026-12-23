@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Building2, Check, Plus, Shield, Users } from 'lucide-react';
+import { Building2, Check, Plus, Settings, Shield, Users } from 'lucide-react';
 import { Button, Field, MetricTile, Modal, PageHeader, StatusBadge, inputCls } from '@/components/ui';
 import { api, extractList, getErrorMessage } from '@/services/api';
 import { formatDate } from '@/utils/format';
@@ -11,8 +11,38 @@ export const AdminPage: React.FC = () => {
   const [roles, setRoles] = useState<any[]>([]);
   const [audits, setAudits] = useState<any[]>([]);
   const [orgModal, setOrgModal] = useState(false);
+  const [settingsOrg, setSettingsOrg] = useState<any>(null);
+  const [settingsForm, setSettingsForm] = useState({
+    low_stock_alert_enabled: true,
+    budget_overrun_threshold_percent: 10,
+    delay_warning_days: 7,
+    default_contingency_percent: 8,
+    auto_run_ml_predictions: true,
+  });
   const [err, setErr] = useState('');
   const [orgForm, setOrgForm] = useState({ name: '', email: '', city: '', country: 'United States', currency: 'USD' });
+
+  const openOrgSettings = async (org: any) => {
+    setErr('');
+    setSettingsOrg(org);
+    const { data } = await api.get(`/organizations/${org.id}/settings/`);
+    setSettingsForm({
+      low_stock_alert_enabled: !!data.low_stock_alert_enabled,
+      budget_overrun_threshold_percent: Number(data.budget_overrun_threshold_percent || 10),
+      delay_warning_days: Number(data.delay_warning_days || 7),
+      default_contingency_percent: Number(data.default_contingency_percent || 8),
+      auto_run_ml_predictions: !!data.auto_run_ml_predictions,
+    });
+  };
+
+  const saveOrgSettings = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr('');
+    try {
+      await api.patch(`/organizations/${settingsOrg.id}/settings/`, settingsForm);
+      setSettingsOrg(null);
+      load();
+    } catch (error) { setErr(getErrorMessage(error)); }
+  };
 
   const load = async () => {
     const [u, o, r, a] = await Promise.all([
@@ -95,10 +125,15 @@ export const AdminPage: React.FC = () => {
             <div key={o.id} className="rounded-xl border border-charcoal/10 bg-white p-5 shadow-card">
               <h3 className="font-display text-base font-bold text-charcoal">{o.name}</h3>
               <p className="text-xs text-charcoal-400">{o.city}, {o.country} • {o.email}</p>
-              <div className="mt-4 flex justify-between border-t border-charcoal/10 pt-3 text-xs text-charcoal-600">
-                <span><strong>{o.user_count}</strong> users</span>
-                <span><strong>{o.project_count}</strong> projects</span>
-                <span className="font-mono">{o.currency}</span>
+              <div className="mt-4 flex items-center justify-between border-t border-charcoal/10 pt-3 text-xs text-charcoal-600">
+                <div className="flex gap-3">
+                  <span><strong>{o.user_count}</strong> users</span>
+                  <span><strong>{o.project_count}</strong> projects</span>
+                  <span className="font-mono">{o.currency}</span>
+                </div>
+                <Button size="sm" variant="secondary" onClick={() => openOrgSettings(o)}>
+                  <Settings className="h-3.5 w-3.5" /> Settings
+                </Button>
               </div>
             </div>
           ))}
@@ -156,6 +191,26 @@ export const AdminPage: React.FC = () => {
           </table>
         </div>
       )}
+
+      <Modal open={!!settingsOrg} onClose={() => setSettingsOrg(null)} title={`Settings — ${settingsOrg?.name || ''}`} maxWidth="max-w-md">
+        {err && <div className="mb-3 rounded bg-red-50 p-3 text-xs text-red-700">{err}</div>}
+        <form onSubmit={saveOrgSettings} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Overrun Alert (%)"><input type="number" step="0.5" className={inputCls} value={settingsForm.budget_overrun_threshold_percent} onChange={(e) => setSettingsForm({ ...settingsForm, budget_overrun_threshold_percent: Number(e.target.value) })} /></Field>
+            <Field label="Delay Warning (days)"><input type="number" className={inputCls} value={settingsForm.delay_warning_days} onChange={(e) => setSettingsForm({ ...settingsForm, delay_warning_days: Number(e.target.value) })} /></Field>
+          </div>
+          <Field label="Default Contingency (%)"><input type="number" step="0.5" className={inputCls} value={settingsForm.default_contingency_percent} onChange={(e) => setSettingsForm({ ...settingsForm, default_contingency_percent: Number(e.target.value) })} /></Field>
+          <label className="flex items-center gap-2 text-xs font-medium text-charcoal-600">
+            <input type="checkbox" checked={settingsForm.low_stock_alert_enabled} onChange={(e) => setSettingsForm({ ...settingsForm, low_stock_alert_enabled: e.target.checked })} className="accent-safety" />
+            Enable automated low-stock alerts
+          </label>
+          <label className="flex items-center gap-2 text-xs font-medium text-charcoal-600">
+            <input type="checkbox" checked={settingsForm.auto_run_ml_predictions} onChange={(e) => setSettingsForm({ ...settingsForm, auto_run_ml_predictions: e.target.checked })} className="accent-safety" />
+            Auto-run ML predictions on schedule updates
+          </label>
+          <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setSettingsOrg(null)}>Cancel</Button><Button type="submit" variant="accent">Save Settings</Button></div>
+        </form>
+      </Modal>
 
       <Modal open={orgModal} onClose={() => setOrgModal(false)} title="Create Construction Organization" maxWidth="max-w-md">
         {err && <div className="mb-3 rounded bg-red-50 p-3 text-xs text-red-700">{err}</div>}
