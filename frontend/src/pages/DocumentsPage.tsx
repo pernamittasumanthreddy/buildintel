@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, FileText, Trash2, Upload } from 'lucide-react';
+import { Download, Eye, FileText, Search, Trash2, Upload } from 'lucide-react';
 import { Button, EmptyState, Field, Modal, PageHeader, StatusBadge, inputCls } from '@/components/ui';
 import { api, extractList, getErrorMessage } from '@/services/api';
 import { formatDate, formatFileSize } from '@/utils/format';
@@ -8,16 +8,27 @@ export const DocumentsPage: React.FC = () => {
   const [docs, setDocs] = useState<any[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
   const [modal, setModal] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState<any>(null);
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [projectFilter, setProjectFilter] = useState('');
+  const [search, setSearch] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [form, setForm] = useState({ project: '', title: '', category: 'contract', description: '' });
   const [err, setErr] = useState('');
 
   const load = async () => {
-    const [d, p] = await Promise.all([api.get('/documents/'), api.get('/projects/')]);
+    const params: Record<string, string> = {};
+    if (categoryFilter) params.category = categoryFilter;
+    if (projectFilter) params.project = projectFilter;
+    if (search) params.search = search;
+    const [d, p] = await Promise.all([api.get('/documents/', { params }), api.get('/projects/')]);
     setDocs(extractList(d.data));
     setProjects(extractList(p.data));
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [categoryFilter, projectFilter]);
+
+  const isImage = (doc: any) => /\.(png|jpg|jpeg|webp)$/i.test(doc?.original_filename || '');
+  const isPdf = (doc: any) => /\.pdf$/i.test(doc?.original_filename || '');
 
   const upload = async (e: React.FormEvent) => {
     e.preventDefault(); setErr('');
@@ -51,6 +62,34 @@ export const DocumentsPage: React.FC = () => {
         actions={<Button variant="accent" onClick={() => setModal(true)}><Upload className="h-4 w-4" /> Upload Document</Button>}
       />
 
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[220px] max-w-sm">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-charcoal-300" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && load()}
+            placeholder="Search title or filename..."
+            className={`${inputCls} pl-9`}
+          />
+        </div>
+        <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className={`${inputCls} w-56`}>
+          <option value="">All Projects</option>
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.code} — {p.name}</option>)}
+        </select>
+        <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className={`${inputCls} w-48`}>
+          <option value="">All Categories</option>
+          <option value="contract">Contract</option>
+          <option value="invoice">Invoice</option>
+          <option value="purchase_record">Purchase Record</option>
+          <option value="engineering">Engineering Drawing</option>
+          <option value="photo">Site Photo</option>
+          <option value="report">Report</option>
+          <option value="other">Other</option>
+        </select>
+        <Button variant="secondary" onClick={load}>Filter</Button>
+      </div>
+
       {docs.length === 0 ? (
         <EmptyState icon={<FileText className="h-6 w-6" />} title="No documents uploaded yet" description="Upload PDF contracts, engineering drawings, invoices, or site photographs with automatic file validation." action={<Button variant="accent" onClick={() => setModal(true)}>Upload First Document</Button>} />
       ) : (
@@ -68,8 +107,11 @@ export const DocumentsPage: React.FC = () => {
                   <td className="px-4 py-3 text-xs tabular-nums text-charcoal-400">{formatFileSize(d.file_size)}</td>
                   <td className="px-4 py-3 text-xs text-charcoal-400">{formatDate(d.created_at)} • {d.uploaded_by_name}</td>
                   <td className="px-4 py-3 text-right">
-                    <Button size="sm" variant="ghost" onClick={() => download(d)}><Download className="h-4 w-4" /></Button>
-                    <Button size="sm" variant="ghost" onClick={async () => { await api.delete(`/documents/${d.id}/`); load(); }}><Trash2 className="h-4 w-4 text-red-600" /></Button>
+                    {(isImage(d) || isPdf(d)) && (
+                      <Button size="sm" variant="ghost" onClick={() => setPreviewDoc(d)} title="Preview"><Eye className="h-4 w-4" /></Button>
+                    )}
+                    <Button size="sm" variant="ghost" onClick={() => download(d)} title="Download"><Download className="h-4 w-4" /></Button>
+                    <Button size="sm" variant="ghost" onClick={async () => { await api.delete(`/documents/${d.id}/`); load(); }} title="Delete"><Trash2 className="h-4 w-4 text-red-600" /></Button>
                   </td>
                 </tr>
               ))}
@@ -77,6 +119,15 @@ export const DocumentsPage: React.FC = () => {
           </table>
         </div>
       )}
+
+      <Modal open={!!previewDoc} onClose={() => setPreviewDoc(null)} title={previewDoc?.title || 'Preview'} subtitle={previewDoc?.original_filename} maxWidth="max-w-4xl">
+        {previewDoc && isImage(previewDoc) && (
+          <img src={previewDoc.file_url} alt={previewDoc.title} className="max-h-[70vh] w-full rounded-lg object-contain" />
+        )}
+        {previewDoc && isPdf(previewDoc) && (
+          <iframe src={previewDoc.file_url} title={previewDoc.title} className="h-[70vh] w-full rounded-lg border border-charcoal/10" />
+        )}
+      </Modal>
 
       <Modal open={modal} onClose={() => setModal(false)} title="Upload Project Document">
         {err && <div className="mb-3 rounded bg-red-50 p-3 text-xs text-red-700">{err}</div>}
