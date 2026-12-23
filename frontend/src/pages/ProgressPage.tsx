@@ -10,20 +10,32 @@ export const ProgressPage: React.FC = () => {
   const [projects, setProjects] = useState<any[]>([]);
   const [tab, setTab] = useState<'updates' | 'issues'>('updates');
   const [modal, setModal] = useState<'update' | 'issue' | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [projectFilter, setProjectFilter] = useState('');
   const [uForm, setUForm] = useState({ project: '', date: new Date().toISOString().slice(0, 10), summary: '', progress_percent: 55, planned_percent: 55, workers_on_site: 28, weather_condition: 'Clear', weather_delay_hours: 0 });
   const [iForm, setIForm] = useState({ project: '', title: '', description: '', category: 'Safety', severity: 'medium' });
 
   const load = async () => {
-    const [u, i, p] = await Promise.all([api.get('/projects/progress-updates/'), api.get('/projects/issues/'), api.get('/projects/')]);
+    const params: Record<string, string> = {};
+    if (projectFilter) params.project = projectFilter;
+    const [u, i, p] = await Promise.all([api.get('/projects/progress-updates/', { params }), api.get('/projects/issues/', { params }), api.get('/projects/')]);
     setUpdates(extractList(u.data));
     setIssues(extractList(i.data));
     setProjects(extractList(p.data));
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [projectFilter]);
 
   const submitUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
-    await api.post('/projects/progress-updates/', uForm);
+    if (photoFile) {
+      const fd = new FormData();
+      Object.entries(uForm).forEach(([k, v]) => fd.append(k, String(v)));
+      fd.append('photo', photoFile);
+      await api.post('/projects/progress-updates/', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+    } else {
+      await api.post('/projects/progress-updates/', uForm);
+    }
+    setPhotoFile(null);
     setModal(null); load();
   };
   const submitIssue = async (e: React.FormEvent) => {
@@ -50,20 +62,31 @@ export const ProgressPage: React.FC = () => {
         }
       />
 
-      <div className="flex gap-2 border-b border-charcoal/10">
-        <button onClick={() => setTab('updates')} className={`border-b-2 px-4 py-2.5 text-sm font-semibold ${tab === 'updates' ? 'border-safety text-charcoal' : 'border-transparent text-charcoal-400'}`}>Daily Progress Logs ({updates.length})</button>
-        <button onClick={() => setTab('issues')} className={`border-b-2 px-4 py-2.5 text-sm font-semibold ${tab === 'issues' ? 'border-safety text-charcoal' : 'border-transparent text-charcoal-400'}`}>Site Issues ({issues.length})</button>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-charcoal/10">
+        <div className="flex gap-2">
+          <button onClick={() => setTab('updates')} className={`border-b-2 px-4 py-2.5 text-sm font-semibold ${tab === 'updates' ? 'border-safety text-charcoal' : 'border-transparent text-charcoal-400'}`}>Daily Progress Logs ({updates.length})</button>
+          <button onClick={() => setTab('issues')} className={`border-b-2 px-4 py-2.5 text-sm font-semibold ${tab === 'issues' ? 'border-safety text-charcoal' : 'border-transparent text-charcoal-400'}`}>Site Issues ({issues.length})</button>
+        </div>
+        <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className={`${inputCls} mb-2 w-60`}>
+          <option value="">All Projects</option>
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.code} — {p.name}</option>)}
+        </select>
       </div>
 
       {tab === 'updates' ? (
         <div className="space-y-3">
           {updates.map((u) => (
             <div key={u.id} className="rounded-xl border border-charcoal/10 bg-white p-5 shadow-card">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-safety-600">{u.project_name} • {formatDate(u.date)}</div>
-                  <p className="mt-1 text-sm font-medium text-charcoal">{u.summary}</p>
-                  <div className="mt-2 text-xs text-charcoal-400">Logged by {u.reported_by_name} • {u.workers_on_site} workers • Weather: {u.weather_condition || 'Clear'} ({u.weather_delay_hours}h delay)</div>
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex gap-4">
+                  {u.photo && (
+                    <img src={u.photo} alt="Site progress" className="h-20 w-24 shrink-0 rounded-lg border border-charcoal/10 object-cover" />
+                  )}
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-safety-600">{u.project_name} • {formatDate(u.date)}</div>
+                    <p className="mt-1 text-sm font-medium text-charcoal">{u.summary}</p>
+                    <div className="mt-2 text-xs text-charcoal-400">Logged by {u.reported_by_name} • {u.workers_on_site} workers • Weather: {u.weather_condition || 'Clear'} ({u.weather_delay_hours}h delay)</div>
+                  </div>
                 </div>
                 <div className="text-right">
                   <div className="font-display text-2xl font-bold tabular-nums text-forest">{Number(u.progress_percent)}%</div>
@@ -113,6 +136,9 @@ export const ProgressPage: React.FC = () => {
             <Field label="Weather (Manual Entry)"><input className={inputCls} value={uForm.weather_condition} onChange={(e) => setUForm({ ...uForm, weather_condition: e.target.value })} /></Field>
             <Field label="Weather Delay Hours"><input type="number" step="0.5" className={inputCls} value={uForm.weather_delay_hours} onChange={(e) => setUForm({ ...uForm, weather_delay_hours: Number(e.target.value) })} /></Field>
           </div>
+          <Field label="Site Photograph (Optional)">
+            <input type="file" accept="image/*" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} className={inputCls} />
+          </Field>
           <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setModal(null)}>Cancel</Button><Button type="submit" variant="accent">Submit Update</Button></div>
         </form>
       </Modal>
