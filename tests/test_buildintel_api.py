@@ -123,6 +123,15 @@ def test_budget_and_expense_flow(env):
     budgets = c.get("/api/v1/budgets/estimates/")
     assert budgets.status_code == 200
     assert budgets.data["results"][0]["current_expenditure"] == 500000.0
+    assert budgets.data["results"][0]["utilization_percent"] > 0
+
+
+@pytest.mark.django_db
+def test_budget_default_ordering_and_staticfiles_dir(env):
+    from django.conf import settings
+    from budgets.models import Budget
+    assert Budget._meta.ordering == ["-updated_at", "-id"]
+    assert settings.STATIC_ROOT.exists()
 
 
 @pytest.mark.django_db
