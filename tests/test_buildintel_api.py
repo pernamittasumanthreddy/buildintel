@@ -134,8 +134,15 @@ def test_budget_and_expense_flow(env):
     assert res.status_code == 201
     budgets = c.get("/api/v1/budgets/estimates/")
     assert budgets.status_code == 200
-    assert budgets.data["results"][0]["current_expenditure"] == 500000.0
-    assert budgets.data["results"][0]["utilization_percent"] > 0
+    b_item = budgets.data["results"][0]
+    assert b_item["current_expenditure"] == 500000.0
+    assert b_item["utilization_percent"] > 0
+
+    # Updating estimate syncs initial_budget and project.estimated_budget
+    patched = c.patch(f"/api/v1/budgets/estimates/{b_item['id']}/", {"material_estimated": 2500000}, format="json")
+    assert patched.status_code == 200
+    env["project"].refresh_from_db()
+    assert float(env["project"].estimated_budget) == 5500000.0
 
 
 @pytest.mark.django_db
