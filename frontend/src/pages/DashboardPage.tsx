@@ -336,6 +336,27 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Project Delay Analysis Chart */}
+      <div className="rounded-xl border border-charcoal/10 bg-white p-5 shadow-card">
+        <div className="mb-4">
+          <h3 className="font-display text-base font-bold text-charcoal">Project Delay & Weather Impact Analysis</h3>
+          <p className="text-xs text-charcoal-400">Schedule gap (Planned % − Actual %) and manually logged weather-delayed days</p>
+        </div>
+        <div className="h-56">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={charts.delay_analysis} barGap={4}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#E1E5E2" vertical={false} />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#5E625D' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: '#5E625D' }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={{ borderRadius: 10, borderColor: '#C3CAC5', fontSize: 12 }} />
+              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Bar dataKey="gap" name="Schedule Gap (pts)" fill="#E97835" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="weatherDays" name="Weather Delays (days)" fill="#202522" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
       {/* Bottom Panels: Low Stock, Milestones, Recent Alerts */}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="rounded-xl border border-charcoal/10 bg-white p-5 shadow-card">
