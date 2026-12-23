@@ -8,6 +8,7 @@ export const ContractorsPage: React.FC = () => {
   const [contractors, setContractors] = useState<any[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
   const [agreements, setAgreements] = useState<any[]>([]);
+  const [payments, setPayments] = useState<any[]>([]);
   const [modal, setModal] = useState(false);
   const [agModal, setAgModal] = useState(false);
   const [payModal, setPayModal] = useState<any>(null);
@@ -17,12 +18,18 @@ export const ContractorsPage: React.FC = () => {
   const [payForm, setPayForm] = useState({ amount: 50000, payment_date: new Date().toISOString().slice(0, 10), reference: '', milestone_note: '' });
 
   const load = async () => {
-    const [c, a, p] = await Promise.all([api.get('/contractors/profiles/'), api.get('/contractors/agreements/'), api.get('/projects/')]);
+    const [c, a, p, py] = await Promise.all([
+      api.get('/contractors/profiles/'),
+      api.get('/contractors/agreements/'),
+      api.get('/projects/'),
+      api.get('/contractors/payments/'),
+    ]);
     const cList = extractList<any>(c.data);
     const pList = extractList<any>(p.data);
     setContractors(cList);
     setAgreements(extractList(a.data));
     setProjects(pList);
+    setPayments(extractList(py.data));
     if (!agForm.contractor && cList.length) setAgForm((f) => ({ ...f, contractor: String(cList[0].id) }));
     if (!agForm.project && pList.length) setAgForm((f) => ({ ...f, project: String(pList[0].id) }));
   };
@@ -109,6 +116,27 @@ export const ContractorsPage: React.FC = () => {
                     <DollarSign className="h-3 w-3" /> Pay
                   </Button>
                 </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-charcoal/10 bg-white shadow-card">
+        <div className="border-b border-charcoal/10 px-5 py-3 font-display text-sm font-bold text-charcoal">Payment Ledger ({payments.length})</div>
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-charcoal/10 bg-offwhite-100 text-[11px] font-bold uppercase text-charcoal-500">
+            <tr><th className="px-4 py-3">Date</th><th className="px-4 py-3">Contractor</th><th className="px-4 py-3">Project</th><th className="px-4 py-3">Reference</th><th className="px-4 py-3">Milestone Note</th><th className="px-4 py-3 text-right">Amount</th></tr>
+          </thead>
+          <tbody className="divide-y divide-charcoal/5">
+            {payments.map((py) => (
+              <tr key={py.id} className="hover:bg-offwhite-50">
+                <td className="px-4 py-3 text-xs text-charcoal-500">{formatDate(py.payment_date)}</td>
+                <td className="px-4 py-3 font-semibold text-charcoal">{py.contractor_name}</td>
+                <td className="px-4 py-3 text-xs text-charcoal-500">{py.project_name}</td>
+                <td className="px-4 py-3 font-mono text-xs text-charcoal-400">{py.reference || '—'}</td>
+                <td className="px-4 py-3 text-xs text-charcoal-500">{py.milestone_note || '—'}</td>
+                <td className="px-4 py-3 text-right font-bold tabular-nums text-forest-700">{formatCurrency(py.amount)}</td>
               </tr>
             ))}
           </tbody>
