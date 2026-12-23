@@ -169,6 +169,8 @@ def predict_resources(payload: dict, user, project=None) -> Prediction:
         "site_workers": int(payload.get("site_workers", 45)),
         "downtime_hours": float(payload.get("downtime_hours", 16)),
         "planned_hours_per_day": float(payload.get("planned_hours_per_day", 8.5)),
+        "active_hours_ratio": float(payload.get("active_hours_ratio", 0.78)),
+        "workers_per_machine": float(payload.get("site_workers", 45)) / max(int(payload.get("assigned_machines", 6)), 1),
     }
     df = pd.DataFrame([row])
     mat_pred = m_bundle["regressor"].predict(df[m_bundle["features"]])[0]

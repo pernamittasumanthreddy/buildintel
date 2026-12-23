@@ -53,8 +53,11 @@ def train_all_models(datasets_dir: Path, saved_dir: Path, data_source: str = "sy
     saved_dir.mkdir(parents=True, exist_ok=True)
     datasets_dir.mkdir(parents=True, exist_ok=True)
 
-    # Ensure datasets exist
-    if not (datasets_dir / "synthetic_cost_overrun.csv").exists():
+    # Ensure datasets exist and match latest feature schema
+    if (
+        not (datasets_dir / "synthetic_cost_overrun.csv").exists()
+        or "active_hours_ratio" not in pd.read_csv(datasets_dir / "synthetic_equipment.csv", nrows=1).columns
+    ):
         paths = generate_synthetic_datasets(datasets_dir)
     else:
         paths = {
@@ -220,10 +223,18 @@ def train_all_models(datasets_dir: Path, saved_dir: Path, data_source: str = "sy
 
     # --- 5. Equipment Utilization Prediction ---
     df = pd.read_csv(paths["equipment_utilization"])
-    eq_num = ["area_sqft", "assigned_machines", "site_workers", "current_progress", "downtime_hours", "planned_hours_per_day", "utilization_percent"]
+    eq_num = [
+        "area_sqft", "assigned_machines", "site_workers", "current_progress",
+        "downtime_hours", "planned_hours_per_day", "active_hours_ratio", "utilization_percent",
+    ]
     df = clean_dataframe(df, eq_num, ["project_type"])
     df["project_type_enc"] = df["project_type"].map(PROJECT_TYPE_MAP).fillna(0)
-    eq_features = ["project_type_enc", "area_sqft", "assigned_machines", "site_workers", "current_progress", "downtime_hours", "planned_hours_per_day"]
+    df["workers_per_machine"] = df["site_workers"] / np.maximum(df["assigned_machines"], 1.0)
+    eq_features = [
+        "project_type_enc", "area_sqft", "assigned_machines", "site_workers",
+        "current_progress", "downtime_hours", "planned_hours_per_day",
+        "active_hours_ratio", "workers_per_machine",
+    ]
     X_train, X_test, y_train, y_test = train_test_split(df[eq_features], df["utilization_percent"], test_size=0.2, random_state=42)
 
     e_reg = RandomForestRegressor(n_estimators=140, max_depth=12, random_state=42)
