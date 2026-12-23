@@ -1,0 +1,39 @@
+from rest_framework import serializers
+from .models import Equipment, EquipmentAssignment, MaintenanceRecord
+
+
+class EquipmentSerializer(serializers.ModelSerializer):
+    status_display = serializers.CharField(source="get_status_display", read_only=True)
+    is_underutilized = serializers.ReadOnlyField()
+
+    class Meta:
+        model = Equipment
+        fields = [
+            "id", "asset_code", "name", "category", "manufacturer", "model_number",
+            "status", "status_display", "daily_rental_rate", "operating_cost_per_hour",
+            "utilization_percent", "total_hours_logged", "downtime_hours",
+            "last_maintenance_date", "next_maintenance_date", "is_underutilized", "created_at",
+        ]
+
+
+class EquipmentAssignmentSerializer(serializers.ModelSerializer):
+    equipment_name = serializers.CharField(source="equipment.name", read_only=True)
+    project_name = serializers.CharField(source="project.name", read_only=True)
+
+    class Meta:
+        model = EquipmentAssignment
+        fields = [
+            "id", "equipment", "equipment_name", "project", "project_name",
+            "assigned_from", "assigned_until", "hours_used", "total_operating_cost", "notes", "created_at",
+        ]
+
+
+class MaintenanceRecordSerializer(serializers.ModelSerializer):
+    equipment_name = serializers.CharField(source="equipment.name", read_only=True)
+
+    class Meta:
+        model = MaintenanceRecord
+        fields = [
+            "id", "equipment", "equipment_name", "maintenance_type", "scheduled_date",
+            "completed_date", "cost", "downtime_hours", "technician", "description", "is_completed", "created_at",
+        ]
