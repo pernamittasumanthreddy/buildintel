@@ -4,11 +4,11 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 
 ## Repository Metrics (Verified Baseline & Running Totals)
 
-| Metric | Baseline (Start) | Current (After Batch 1) | Target |
+| Metric | Baseline (Start) | Current (After Batch 2) | Target |
 | :--- | ---: | ---: | ---: |
-| Total Commits on `main` | 14 | 25 | 100+ |
-| Total Pull Requests Created | 0 | 5 | 100+ |
-| Merged Pull Requests | 0 | 5 | 100+ |
+| Total Commits on `main` | 14 | 38 | 100+ |
+| Total Pull Requests Created | 0 | 10 | 100+ |
+| Merged Pull Requests | 0 | 10 | 100+ |
 | Open Pull Requests | 0 | 0 | — |
 
 > **Policy:** Every commit and PR must represent real, tested software development—no empty commits, no duplicate PRs, and no artificial LOC inflation.
@@ -22,6 +22,16 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 | 3 | `feature/inventory-reorder-suggestions` | Add inventory reorder suggestion endpoint, positive-qty validation, UI tab & tests | `feature`, `testing` | Merged (PR #3) |
 | 4 | `fix/ml-equipment-utilization-features` | Expose `active_hours_ratio` + `workers_per_machine` (`R² 0.3153 → 0.6496`) | `feature`, `enhancement` | Merged (PR #4) |
 | 5 | `feature/project-detail-page` | Dedicated `/projects/:id` view with milestones, team members, history | `feature`, `enhancement` | Merged (PR #5) |
+
+## Batch 2 — Security Hardening & End-to-End Module Workflows
+
+| # | Branch | Scope | Labels | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| 6 | `feature/security-csv-sanitization` | Formula-injection sanitization & safe filenames in CSV/Excel exports + tests | `security`, `testing` | Merged (PR #6) |
+| 7 | `feature/labour-bulk-attendance` | Atomic `bulk-mark` attendance API, UI modal & tests | `feature`, `testing` | Merged (PR #7) |
+| 8 | `feature/equipment-assignment-ui` | Project assignment modal & maintenance completion toggle in `EquipmentPage` | `feature`, `enhancement` | Merged (PR #8) |
+| 9 | `feature/contractor-agreements-ui` | Create agreement & record payment modals in `ContractorsPage` | `feature`, `enhancement` | Merged (PR #9) |
+| 10 | `feature/document-filter-preview` | Project/category/search filters & inline image/PDF preview modal in `DocumentsPage` | `feature`, `enhancement` | Merged (PR #10) |
 
 ## Pending Backlog Toward 100+ Genuine Commits & PRs
 - `feature/authentication`: refresh-token expiry tests, profile avatar selector, password strength meter
