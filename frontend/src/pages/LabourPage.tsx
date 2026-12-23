@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CalendarCheck, HardHat, Plus } from 'lucide-react';
+import { CalendarCheck, DollarSign, HardHat, Plus } from 'lucide-react';
 import { Button, Field, MetricTile, Modal, PageHeader, StatusBadge, inputCls } from '@/components/ui';
 import { api, extractList, getErrorMessage } from '@/services/api';
 import { formatCurrency, formatDate } from '@/utils/format';
@@ -16,6 +16,8 @@ export const LabourPage: React.FC = () => {
   const [attProject, setAttProject] = useState('');
   const [attDate, setAttDate] = useState(new Date().toISOString().slice(0, 10));
   const [attStatuses, setAttStatuses] = useState<Record<number, string>>({});
+  const [payModal, setPayModal] = useState(false);
+  const [payForm, setPayForm] = useState({ project: '', period_start: new Date(Date.now() - 86400000 * 30).toISOString().slice(0, 10), period_end: new Date().toISOString().slice(0, 10) });
   const [err, setErr] = useState('');
   const [form, setForm] = useState({ employee_code: '', full_name: '', category: 'Mason', skill_level: 'skilled', daily_wage: 210, phone: '', availability: 'available' });
 
@@ -32,7 +34,10 @@ export const LabourPage: React.FC = () => {
     setSummary(s.data);
     const pList = extractList<any>(p.data);
     setProjects(pList);
-    if (!attProject && pList.length) setAttProject(String(pList[0].id));
+    if (!attProject && pList.length) {
+      setAttProject(String(pList[0].id));
+      setPayForm((f) => ({ ...f, project: String(pList[0].id) }));
+    }
     setAttStatuses((prev) => {
       const next = { ...prev };
       wList.forEach((worker) => { if (!next[worker.id]) next[worker.id] = 'present'; });
@@ -62,6 +67,20 @@ export const LabourPage: React.FC = () => {
     catch (error) { setErr(getErrorMessage(error)); }
   };
 
+  const submitPayroll = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr('');
+    try {
+      await api.post('/labour/wages/generate-payroll/', {
+        project: Number(payForm.project),
+        period_start: payForm.period_start,
+        period_end: payForm.period_end,
+      });
+      setPayModal(false);
+      setTab('wages');
+      load();
+    } catch (error) { setErr(getErrorMessage(error)); }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -70,6 +89,7 @@ export const LabourPage: React.FC = () => {
         subtitle="Manage skilled trades, daily attendance, working hours, overtime, project assignments, and wage records."
         actions={
           <>
+            <Button variant="secondary" onClick={() => { setErr(''); setPayModal(true); }}><DollarSign className="h-4 w-4" /> Generate Payroll</Button>
             <Button variant="secondary" onClick={() => { setErr(''); setAttModal(true); }}><CalendarCheck className="h-4 w-4" /> Mark Attendance</Button>
             <Button variant="accent" onClick={() => setModal(true)}><Plus className="h-4 w-4" /> Register Worker</Button>
           </>
@@ -197,6 +217,19 @@ export const LabourPage: React.FC = () => {
             ))}
           </div>
           <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setAttModal(false)}>Cancel</Button><Button type="submit" variant="accent">Save Attendance</Button></div>
+        </form>
+      </Modal>
+      <Modal open={payModal} onClose={() => setPayModal(false)} title="Generate Payroll from Attendance" maxWidth="max-w-md">
+        {err && <div className="mb-3 rounded bg-red-50 p-3 text-xs text-red-700">{err}</div>}
+        <form onSubmit={submitPayroll} className="space-y-4">
+          <Field label="Project"><select required className={inputCls} value={payForm.project} onChange={(e) => setPayForm({ ...payForm, project: e.target.value })}>
+            {projects.map((p) => <option key={p.id} value={p.id}>{p.code} — {p.name}</option>)}
+          </select></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Period Start"><input type="date" required className={inputCls} value={payForm.period_start} onChange={(e) => setPayForm({ ...payForm, period_start: e.target.value })} /></Field>
+            <Field label="Period End"><input type="date" required className={inputCls} value={payForm.period_end} onChange={(e) => setPayForm({ ...payForm, period_end: e.target.value })} /></Field>
+          </div>
+          <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setPayModal(false)}>Cancel</Button><Button type="submit" variant="accent">Generate Wages</Button></div>
         </form>
       </Modal>
     </div>
