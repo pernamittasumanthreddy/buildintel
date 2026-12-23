@@ -83,7 +83,7 @@ export const RegisterPage: React.FC = () => {
           </p>
 
           {apiError && (
-            <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+            <div role="alert" aria-live="polite" className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
               {apiError}
             </div>
           )}
@@ -103,7 +103,7 @@ export const RegisterPage: React.FC = () => {
             </Field>
 
             <Field label="Work Email" error={errors.email?.message}>
-              <input type="email" className={inputCls} placeholder="alex@summitbuilders.com" {...register('email')} />
+              <input type="email" autoComplete="email" className={inputCls} placeholder="alex@summitbuilders.com" {...register('email')} />
             </Field>
 
             <Field label="Role" error={errors.role?.message}>
@@ -119,6 +119,7 @@ export const RegisterPage: React.FC = () => {
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
                   className={`${inputCls} pr-10`}
                   placeholder="Minimum 8 characters"
                   {...register('password')}
