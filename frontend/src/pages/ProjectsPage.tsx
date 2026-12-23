@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Archive, Building2, Edit3, MapPin, Plus, Search, Trash2 } from 'lucide-react';
 import { Button, EmptyState, Field, Modal, PageHeader, ProgressBar, StatusBadge, inputCls } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
@@ -162,7 +163,9 @@ export const ProjectsPage: React.FC = () => {
                   <StatusBadge status={p.status} label={p.status_display} />
                 </div>
 
-                <h3 className="mt-2 font-display text-lg font-bold text-charcoal">{p.name}</h3>
+                <Link to={`/projects/${p.id}`} className="mt-2 block font-display text-lg font-bold text-charcoal transition-colors hover:text-safety-600">
+                  {p.name}
+                </Link>
                 <p className="mt-1 flex items-center gap-1.5 text-xs text-charcoal-400">
                   <MapPin className="h-3.5 w-3.5 shrink-0" /> {p.location}{p.city ? `, ${p.city}` : ''}
                 </p>
