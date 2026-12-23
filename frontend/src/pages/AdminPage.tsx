@@ -1,19 +1,29 @@
 import React, { useEffect, useState } from 'react';
-import { Building2, Shield, Users } from 'lucide-react';
-import { Button, MetricTile, PageHeader, StatusBadge } from '@/components/ui';
-import { api, extractList } from '@/services/api';
+import { Building2, Check, Plus, Shield, Users } from 'lucide-react';
+import { Button, Field, MetricTile, Modal, PageHeader, StatusBadge, inputCls } from '@/components/ui';
+import { api, extractList, getErrorMessage } from '@/services/api';
 import { formatDate } from '@/utils/format';
 
 export const AdminPage: React.FC = () => {
-  const [tab, setTab] = useState<'users' | 'orgs' | 'audit'>('users');
+  const [tab, setTab] = useState<'users' | 'orgs' | 'roles' | 'audit'>('users');
   const [users, setUsers] = useState<any[]>([]);
   const [orgs, setOrgs] = useState<any[]>([]);
+  const [roles, setRoles] = useState<any[]>([]);
   const [audits, setAudits] = useState<any[]>([]);
+  const [orgModal, setOrgModal] = useState(false);
+  const [err, setErr] = useState('');
+  const [orgForm, setOrgForm] = useState({ name: '', email: '', city: '', country: 'United States', currency: 'USD' });
 
   const load = async () => {
-    const [u, o, a] = await Promise.all([api.get('/auth/users/'), api.get('/organizations/'), api.get('/organizations/audit-logs/')]);
+    const [u, o, r, a] = await Promise.all([
+      api.get('/auth/users/'),
+      api.get('/organizations/'),
+      api.get('/auth/roles/'),
+      api.get('/organizations/audit-logs/'),
+    ]);
     setUsers(extractList(u.data));
     setOrgs(extractList(o.data));
+    setRoles(extractList(r.data));
     setAudits(extractList(a.data));
   };
   useEffect(() => { load(); }, []);
@@ -23,12 +33,25 @@ export const AdminPage: React.FC = () => {
     load();
   };
 
+  const createOrg = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr('');
+    try {
+      await api.post('/organizations/', orgForm);
+      setOrgModal(false);
+      setOrgForm({ name: '', email: '', city: '', country: 'United States', currency: 'USD' });
+      load();
+    } catch (error) { setErr(getErrorMessage(error)); }
+  };
+
+  const allPermissions = Array.from(new Set(roles.flatMap((r) => r.permissions || []))).sort();
+
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Super Admin Console"
         title="Users, Organizations & Audit Logs"
         subtitle="Manage registered construction companies, user accounts, role permissions, and security audit history."
+        actions={<Button variant="accent" onClick={() => { setErr(''); setOrgModal(true); }}><Plus className="h-4 w-4" /> New Organization</Button>}
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -37,10 +60,10 @@ export const AdminPage: React.FC = () => {
         <MetricTile label="Audit Events" value={audits.length} accent="safety" icon={<Shield className="h-5 w-5" />} />
       </div>
 
-      <div className="flex gap-2 border-b border-charcoal/10">
-        {(['users', 'orgs', 'audit'] as const).map((t) => (
+      <div className="flex flex-wrap gap-2 border-b border-charcoal/10">
+        {(['users', 'orgs', 'roles', 'audit'] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`border-b-2 px-4 py-2.5 text-sm font-semibold capitalize ${tab === t ? 'border-safety text-charcoal' : 'border-transparent text-charcoal-400'}`}>
-            {t === 'orgs' ? 'Organizations' : t === 'audit' ? 'Audit Logs' : 'Users'}
+            {t === 'orgs' ? 'Organizations' : t === 'roles' ? 'Role Matrix' : t === 'audit' ? 'Audit Logs' : 'Users'}
           </button>
         ))}
       </div>
@@ -82,6 +105,37 @@ export const AdminPage: React.FC = () => {
         </div>
       )}
 
+      {tab === 'roles' && (
+        <div className="overflow-x-auto rounded-xl border border-charcoal/10 bg-white shadow-card">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-charcoal/10 bg-offwhite-100 text-[10px] font-bold uppercase text-charcoal-500">
+              <tr>
+                <th className="px-4 py-3">Permission</th>
+                {roles.map((r) => (
+                  <th key={r.value} className="px-3 py-3 text-center">{r.label}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-charcoal/5">
+              {allPermissions.map((perm) => (
+                <tr key={perm} className="hover:bg-offwhite-50">
+                  <td className="px-4 py-2.5 font-mono text-charcoal">{perm}</td>
+                  {roles.map((r) => (
+                    <td key={r.value} className="px-3 py-2.5 text-center">
+                      {(r.permissions || []).includes(perm) ? (
+                        <Check className="mx-auto h-4 w-4 text-forest" />
+                      ) : (
+                        <span className="text-concrete-light">—</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       {tab === 'audit' && (
         <div className="overflow-x-auto rounded-xl border border-charcoal/10 bg-white shadow-card">
           <table className="w-full text-left text-xs">
@@ -102,6 +156,19 @@ export const AdminPage: React.FC = () => {
           </table>
         </div>
       )}
+
+      <Modal open={orgModal} onClose={() => setOrgModal(false)} title="Create Construction Organization" maxWidth="max-w-md">
+        {err && <div className="mb-3 rounded bg-red-50 p-3 text-xs text-red-700">{err}</div>}
+        <form onSubmit={createOrg} className="space-y-4">
+          <Field label="Organization Name"><input required className={inputCls} value={orgForm.name} onChange={(e) => setOrgForm({ ...orgForm, name: e.target.value })} /></Field>
+          <Field label="Email"><input type="email" className={inputCls} value={orgForm.email} onChange={(e) => setOrgForm({ ...orgForm, email: e.target.value })} /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="City"><input className={inputCls} value={orgForm.city} onChange={(e) => setOrgForm({ ...orgForm, city: e.target.value })} /></Field>
+            <Field label="Currency"><input className={inputCls} value={orgForm.currency} onChange={(e) => setOrgForm({ ...orgForm, currency: e.target.value })} /></Field>
+          </div>
+          <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setOrgModal(false)}>Cancel</Button><Button type="submit" variant="accent">Create Organization</Button></div>
+        </form>
+      </Modal>
     </div>
   );
 };
