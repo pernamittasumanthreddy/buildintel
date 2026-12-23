@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Package, Plus, Truck } from 'lucide-react';
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Package, Plus, Search, Truck } from 'lucide-react';
 import { Button, Field, MetricTile, Modal, PageHeader, StatusBadge, inputCls } from '@/components/ui';
 import { api, extractList, getErrorMessage } from '@/services/api';
 import { formatCurrency, formatDate } from '@/utils/format';
@@ -15,6 +15,8 @@ export const InventoryPage: React.FC = () => {
   const [matModal, setMatModal] = useState(false);
   const [txModal, setTxModal] = useState(false);
   const [supModal, setSupModal] = useState(false);
+  const [matSearch, setMatSearch] = useState('');
+  const [matCategory, setMatCategory] = useState('');
   const [err, setErr] = useState('');
 
   const [matForm, setMatForm] = useState({ name: '', sku: '', category: 'cement', unit: 'bags', unit_price: 10, available_quantity: 500, minimum_stock_level: 150, warehouse_location: '' });
@@ -74,6 +76,13 @@ export const InventoryPage: React.FC = () => {
       load();
     } catch (error) { setErr(getErrorMessage(error)); }
   };
+
+  const filteredMaterials = materials.filter((m) => {
+    const matchesCat = !matCategory || m.category === matCategory;
+    const q = matSearch.trim().toLowerCase();
+    const matchesQ = !q || m.name.toLowerCase().includes(q) || m.sku.toLowerCase().includes(q);
+    return matchesCat && matchesQ;
+  });
 
   return (
     <div className="space-y-6">
@@ -141,30 +150,42 @@ export const InventoryPage: React.FC = () => {
       )}
 
       {tab === 'materials' && (
-        <div className="overflow-x-auto rounded-xl border border-charcoal/10 bg-white shadow-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-charcoal/10 bg-offwhite-100 text-[11px] font-bold uppercase tracking-wider text-charcoal-500">
-              <tr>
-                <th className="px-4 py-3">SKU</th><th className="px-4 py-3">Material</th><th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3 text-right">Unit Price</th><th className="px-4 py-3 text-right">Available</th>
-                <th className="px-4 py-3 text-right">Min Level</th><th className="px-4 py-3">Supplier</th><th className="px-4 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-charcoal/5">
-              {materials.map((m) => (
-                <tr key={m.id} className="hover:bg-offwhite-50">
-                  <td className="px-4 py-3 font-mono text-xs text-charcoal-500">{m.sku}</td>
-                  <td className="px-4 py-3 font-semibold text-charcoal">{m.name}<div className="text-[11px] font-normal text-charcoal-400">{m.warehouse_location}</div></td>
-                  <td className="px-4 py-3 text-xs capitalize text-charcoal-500">{m.category_display}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">{formatCurrency(m.unit_price)}</td>
-                  <td className="px-4 py-3 text-right font-bold tabular-nums">{Number(m.available_quantity).toLocaleString()} {m.unit}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-charcoal-400">{Number(m.minimum_stock_level).toLocaleString()}</td>
-                  <td className="px-4 py-3 text-xs text-charcoal-500">{m.supplier_name || '—'}</td>
-                  <td className="px-4 py-3">{m.is_low_stock ? <StatusBadge status="warning" label="Low Stock" /> : <StatusBadge status="active" label="Healthy" />}</td>
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-3">
+            <div className="relative flex-1 min-w-[200px] max-w-sm">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-charcoal-300" />
+              <input value={matSearch} onChange={(e) => setMatSearch(e.target.value)} placeholder="Search material or SKU..." className={`${inputCls} pl-9`} />
+            </div>
+            <select value={matCategory} onChange={(e) => setMatCategory(e.target.value)} className={`${inputCls} w-44`}>
+              <option value="">All Categories</option>
+              {['cement', 'steel', 'sand', 'bricks', 'aggregates', 'paint', 'tiles', 'timber', 'electrical', 'plumbing', 'other'].map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-charcoal/10 bg-white shadow-card">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-charcoal/10 bg-offwhite-100 text-[11px] font-bold uppercase tracking-wider text-charcoal-500">
+                <tr>
+                  <th className="px-4 py-3">SKU</th><th className="px-4 py-3">Material</th><th className="px-4 py-3">Category</th>
+                  <th className="px-4 py-3 text-right">Unit Price</th><th className="px-4 py-3 text-right">Available</th>
+                  <th className="px-4 py-3 text-right">Min Level</th><th className="px-4 py-3">Supplier</th><th className="px-4 py-3">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-charcoal/5">
+                {filteredMaterials.map((m) => (
+                  <tr key={m.id} className="hover:bg-offwhite-50">
+                    <td className="px-4 py-3 font-mono text-xs text-charcoal-500">{m.sku}</td>
+                    <td className="px-4 py-3 font-semibold text-charcoal">{m.name}<div className="text-[11px] font-normal text-charcoal-400">{m.warehouse_location}</div></td>
+                    <td className="px-4 py-3 text-xs capitalize text-charcoal-500">{m.category_display}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{formatCurrency(m.unit_price)}</td>
+                    <td className="px-4 py-3 text-right font-bold tabular-nums">{Number(m.available_quantity).toLocaleString()} {m.unit}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-charcoal-400">{Number(m.minimum_stock_level).toLocaleString()}</td>
+                    <td className="px-4 py-3 text-xs text-charcoal-500">{m.supplier_name || '—'}</td>
+                    <td className="px-4 py-3">{m.is_low_stock ? <StatusBadge status="warning" label="Low Stock" /> : <StatusBadge status="active" label="Healthy" />}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
