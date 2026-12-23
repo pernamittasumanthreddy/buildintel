@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { AppLayout } from '@/layouts/AppLayout';
 import { LandingPage } from '@/pages/LandingPage';
 import { LoginPage } from '@/pages/LoginPage';
@@ -36,8 +37,9 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 };
 
 export const App: React.FC = () => (
-  <MotionConfig reducedMotion="user">
-    <AuthProvider>
+  <ErrorBoundary>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
@@ -74,6 +76,7 @@ export const App: React.FC = () => (
       </BrowserRouter>
     </AuthProvider>
   </MotionConfig>
+  </ErrorBoundary>
 );
 
 export default App;
