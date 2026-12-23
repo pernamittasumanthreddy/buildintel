@@ -1,0 +1,28 @@
+Django>=5.1,<5.3
+djangorestframework>=3.15,<3.17
+djangorestframework-simplejwt>=5.3,<5.6
+django-cors-headers>=4.4,<4.8
+django-filter>=24.3,<25.2
+psycopg[binary]>=3.2,<3.3
+python-dotenv>=1.0,<1.2
+celery>=5.4,<5.6
+redis>=5.0,<6.0
+gunicorn>=22.0,<24.0
+whitenoise>=6.7,<6.10
+Pillow>=10.4,<12.0
+
+# Machine Learning
+pandas>=2.2,<2.4
+numpy>=1.26,<2.3
+scikit-learn>=1.5,<1.7
+xgboost>=2.1,<3.1
+matplotlib>=3.9,<3.11
+joblib>=1.4,<1.6
+
+# Reporting & Exports
+reportlab>=4.2,<4.5
+openpyxl>=3.1,<3.2
+
+# Testing
+pytest>=8.3,<9.0
+pytest-django>=4.9,<4.12
