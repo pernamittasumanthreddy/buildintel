@@ -67,6 +67,9 @@ class Budget(TimeStampedModel):
     def __str__(self):
         return f"Budget — {self.project.name}"
 
+    class Meta:
+        ordering = ["-updated_at", "-id"]
+
 
 class Expense(TimeStampedModel):
     project = models.ForeignKey("projects.Project", on_delete=models.CASCADE, related_name="expenses")
