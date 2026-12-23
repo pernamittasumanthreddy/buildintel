@@ -146,6 +146,22 @@ def test_budget_default_ordering_and_staticfiles_dir(env):
     assert settings.STATIC_ROOT.exists()
 
 
+def test_export_formula_injection_sanitization():
+    from analytics.exporters import export_csv, sanitize_cell
+
+    assert sanitize_cell("=CMD|' /C calc'!A0") == "'=CMD|' /C calc'!A0"
+    assert sanitize_cell("+SUM(A1:A2)") == "'+SUM(A1:A2)"
+    assert sanitize_cell("@HYPERLINK('http://evil')") == "'@HYPERLINK('http://evil')"
+    assert sanitize_cell(42.5) == 42.5
+    assert sanitize_cell(-100) == -100
+    assert sanitize_cell("Normal project") == "Normal project"
+
+    resp = export_csv('Bad"; Name', ["Title", "Cost"], [["=1+1", 1000]])
+    body = resp.content.decode("utf-8")
+    assert "'=1+1,1000" in body
+    assert 'Bad"' not in resp["Content-Disposition"]
+
+
 @pytest.mark.django_db
 def test_labour_and_equipment_crud(env):
     c = auth_client(env["pm"])
