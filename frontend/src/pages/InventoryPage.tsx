@@ -14,9 +14,11 @@ export const InventoryPage: React.FC = () => {
   const [summary, setSummary] = useState<any>({});
   const [matModal, setMatModal] = useState(false);
   const [txModal, setTxModal] = useState(false);
+  const [supModal, setSupModal] = useState(false);
   const [err, setErr] = useState('');
 
   const [matForm, setMatForm] = useState({ name: '', sku: '', category: 'cement', unit: 'bags', unit_price: 10, available_quantity: 500, minimum_stock_level: 150, warehouse_location: '' });
+  const [supForm, setSupForm] = useState({ name: '', contact_person: '', email: '', phone: '', material_categories: '', rating: 4.5 });
   const [txForm, setTxForm] = useState({ material: '', project: '', supplier: '', transaction_type: 'purchase', quantity: 100, transaction_date: new Date().toISOString().slice(0, 10), reference_number: '', notes: '' });
 
   const load = async () => {
@@ -62,6 +64,17 @@ export const InventoryPage: React.FC = () => {
     } catch (error) { setErr(getErrorMessage(error)); }
   };
 
+  const submitSupplier = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr('');
+    try {
+      await api.post('/inventory/suppliers/', supForm);
+      setSupModal(false);
+      setSupForm({ name: '', contact_person: '', email: '', phone: '', material_categories: '', rating: 4.5 });
+      load();
+    } catch (error) { setErr(getErrorMessage(error)); }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -70,6 +83,7 @@ export const InventoryPage: React.FC = () => {
         subtitle="Track cement, steel, sand, bricks, aggregates, stock movements, supplier purchases, and automated low-stock alerts."
         actions={
           <>
+            <Button variant="secondary" onClick={() => { setErr(''); setSupModal(true); }}>Add Supplier</Button>
             <Button variant="secondary" onClick={() => { setErr(''); setTxModal(true); }}>Record Movement</Button>
             <Button variant="accent" onClick={() => { setErr(''); setMatModal(true); }}><Plus className="h-4 w-4" /> Add Material</Button>
           </>
@@ -205,6 +219,23 @@ export const InventoryPage: React.FC = () => {
           ))}
         </div>
       )}
+
+      <Modal open={supModal} onClose={() => setSupModal(false)} title="Add Material Supplier" maxWidth="max-w-md">
+        {err && <div className="mb-3 rounded bg-red-50 p-3 text-xs text-red-700">{err}</div>}
+        <form onSubmit={submitSupplier} className="space-y-4">
+          <Field label="Supplier Name"><input required className={inputCls} value={supForm.name} onChange={(e) => setSupForm({ ...supForm, name: e.target.value })} placeholder="Valley Aggregates Co." /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Contact Person"><input className={inputCls} value={supForm.contact_person} onChange={(e) => setSupForm({ ...supForm, contact_person: e.target.value })} /></Field>
+            <Field label="Phone"><input className={inputCls} value={supForm.phone} onChange={(e) => setSupForm({ ...supForm, phone: e.target.value })} /></Field>
+          </div>
+          <Field label="Email"><input type="email" className={inputCls} value={supForm.email} onChange={(e) => setSupForm({ ...supForm, email: e.target.value })} /></Field>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="col-span-2"><Field label="Categories"><input className={inputCls} value={supForm.material_categories} onChange={(e) => setSupForm({ ...supForm, material_categories: e.target.value })} placeholder="cement, sand, steel" /></Field></div>
+            <Field label="Rating (1-5)"><input type="number" step="0.1" min={1} max={5} className={inputCls} value={supForm.rating} onChange={(e) => setSupForm({ ...supForm, rating: Number(e.target.value) })} /></Field>
+          </div>
+          <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setSupModal(false)}>Cancel</Button><Button type="submit" variant="accent">Save Supplier</Button></div>
+        </form>
+      </Modal>
 
       <Modal open={matModal} onClose={() => setMatModal(false)} title="Add Construction Material">
         {err && <div className="mb-3 rounded bg-red-50 p-3 text-xs text-red-700">{err}</div>}
