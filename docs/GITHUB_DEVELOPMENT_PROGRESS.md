@@ -4,11 +4,11 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 
 ## Repository Metrics (Verified Baseline & Running Totals)
 
-| Metric | Baseline (Start) | Current (After Batch 3) | Target |
+| Metric | Baseline (Start) | Current (After Batch 4) | Target |
 | :--- | ---: | ---: | ---: |
-| Total Commits on `main` | 14 | 50 | 100+ |
-| Total Pull Requests Created | 0 | 15 | 100+ |
-| Merged Pull Requests | 0 | 15 | 100+ |
+| Total Commits on `main` | 14 | 62 | 100+ |
+| Total Pull Requests Created | 0 | 20 | 100+ |
+| Merged Pull Requests | 0 | 20 | 100+ |
 | Open Pull Requests | 0 | 0 | — |
 
 > **Policy:** Every commit and PR must represent real, tested software development—no empty commits, no duplicate PRs, and no artificial LOC inflation.
@@ -42,6 +42,16 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 | 13 | `feature/financial-date-filters` | Date-range filter inputs, Clear Filters & export feedback banner | `feature`, `enhancement` | Merged (PR #13) |
 | 14 | `feature/budget-editor-modal` | Interactive 7-category budget editor modal + sync regression test | `feature`, `testing` | Merged (PR #14) |
 | 15 | `feature/admin-role-matrix` | Live Role Permissions Matrix tab & Create Organization modal | `feature`, `security` | Merged (PR #15) |
+
+## Batch 4 — ML Uploads, Project Collaboration, Photos, Security UX & RBAC Tests
+
+| # | Branch | Scope | Labels | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| 16 | `feature/ml-dataset-upload-ui` | Historical CSV dataset upload & validation tab in `AIPredictionsPage` | `feature`, `enhancement` | Merged (PR #16) |
+| 17 | `feature/project-detail-tasks-members` | Inline task creation/toggle & team member assignment in `ProjectDetailPage` | `feature`, `enhancement` | Merged (PR #17) |
+| 18 | `feature/progress-photo-upload` | Project filter, multipart site photo upload & thumbnails in `ProgressPage` | `feature`, `enhancement` | Merged (PR #18) |
+| 19 | `feature/settings-security-ux` | Avatar color swatch picker & live password strength meter in `SettingsPage` | `feature`, `enhancement` | Merged (PR #19) |
+| 20 | `test/rbac-and-regression-suite` | 7 RBAC, privilege escalation, token blacklist & tenant isolation tests | `testing`, `security` | Merged (PR #20) |
 
 ## Pending Backlog Toward 100+ Genuine Commits & PRs
 - `feature/authentication`: refresh-token expiry tests, profile avatar selector, password strength meter
