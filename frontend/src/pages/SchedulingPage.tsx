@@ -1,14 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { CalendarRange, Plus } from 'lucide-react';
 import { Button, Field, Modal, PageHeader, StatusBadge, inputCls } from '@/components/ui';
-import { api, extractList } from '@/services/api';
+import { api, extractList, getErrorMessage } from '@/services/api';
 import { formatDate } from '@/utils/format';
 
 export const SchedulingPage: React.FC = () => {
   const [schedules, setSchedules] = useState<any[]>([]);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [resched, setResched] = useState<any>(null);
-  const [dates, setDates] = useState({ planned_start: '', planned_end: '' });
+  const [dates, setDates] = useState({ planned_start: '', planned_end: '', progress_percent: 0, status: 'in_progress' });
+  const [addOpen, setAddOpen] = useState(false);
+  const [err, setErr] = useState('');
+  const [newAct, setNewAct] = useState({
+    name: '', phase: 'Construction', assigned_team: '', planned_start: new Date().toISOString().slice(0, 10),
+    planned_end: '', progress_percent: 0, status: 'not_started', depends_on: '',
+  });
 
   const load = async () => {
     const { data } = await api.get('/scheduling/schedules/');
@@ -24,10 +30,29 @@ export const SchedulingPage: React.FC = () => {
   const span = Math.max(maxMs - minMs, 86400000 * 30);
 
   const submitReschedule = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await api.post(`/scheduling/activities/${resched.id}/reschedule/`, dates);
-    setResched(null);
-    load();
+    e.preventDefault(); setErr('');
+    try {
+      await api.post(`/scheduling/activities/${resched.id}/reschedule/`, { planned_start: dates.planned_start, planned_end: dates.planned_end });
+      await api.patch(`/scheduling/activities/${resched.id}/`, { progress_percent: dates.progress_percent, status: dates.status });
+      setResched(null);
+      load();
+    } catch (error) { setErr(getErrorMessage(error)); }
+  };
+
+  const submitAddActivity = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr('');
+    if (!current) return;
+    try {
+      await api.post('/scheduling/activities/', {
+        ...newAct,
+        schedule: current.id,
+        depends_on: newAct.depends_on ? Number(newAct.depends_on) : null,
+        order: activities.length,
+      });
+      setAddOpen(false);
+      setNewAct({ name: '', phase: 'Construction', assigned_team: '', planned_start: new Date().toISOString().slice(0, 10), planned_end: '', progress_percent: 0, status: 'not_started', depends_on: '' });
+      load();
+    } catch (error) { setErr(getErrorMessage(error)); }
   };
 
   return (
@@ -36,6 +61,13 @@ export const SchedulingPage: React.FC = () => {
         eyebrow="Module 10 • Gantt Control"
         title="Construction Schedule Management"
         subtitle="Visualize activity timelines, track dependencies, highlight delayed critical-path tasks, and reschedule inline."
+        actions={
+          current && (
+            <Button variant="accent" onClick={() => { setErr(''); setAddOpen(true); }}>
+              <Plus className="h-4 w-4" /> Add Activity
+            </Button>
+          )
+        }
       />
 
       <div className="flex flex-wrap gap-2">
@@ -101,11 +133,12 @@ export const SchedulingPage: React.FC = () => {
                       size="sm"
                       variant="secondary"
                       onClick={() => {
+                        setErr('');
                         setResched(act);
-                        setDates({ planned_start: act.planned_start, planned_end: act.planned_end });
+                        setDates({ planned_start: act.planned_start, planned_end: act.planned_end, progress_percent: Number(act.progress_percent), status: act.status });
                       }}
                     >
-                      Reschedule
+                      Update
                     </Button>
                   </div>
                 </div>
@@ -115,13 +148,47 @@ export const SchedulingPage: React.FC = () => {
         </div>
       )}
 
-      <Modal open={!!resched} onClose={() => setResched(null)} title={`Reschedule: ${resched?.name || ''}`} maxWidth="max-w-md">
+      <Modal open={!!resched} onClose={() => setResched(null)} title={`Update: ${resched?.name || ''}`} maxWidth="max-w-md">
+        {err && <div className="mb-3 rounded bg-red-50 p-3 text-xs text-red-700">{err}</div>}
         <form onSubmit={submitReschedule} className="space-y-4">
-          <Field label="Planned Start"><input type="date" required className={inputCls} value={dates.planned_start} onChange={(e) => setDates({ ...dates, planned_start: e.target.value })} /></Field>
-          <Field label="Planned End"><input type="date" required className={inputCls} value={dates.planned_end} onChange={(e) => setDates({ ...dates, planned_end: e.target.value })} /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Planned Start"><input type="date" required className={inputCls} value={dates.planned_start} onChange={(e) => setDates({ ...dates, planned_start: e.target.value })} /></Field>
+            <Field label="Planned End"><input type="date" required className={inputCls} value={dates.planned_end} onChange={(e) => setDates({ ...dates, planned_end: e.target.value })} /></Field>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Progress (%)"><input type="number" min={0} max={100} className={inputCls} value={dates.progress_percent} onChange={(e) => setDates({ ...dates, progress_percent: Number(e.target.value) })} /></Field>
+            <Field label="Status"><select className={inputCls} value={dates.status} onChange={(e) => setDates({ ...dates, status: e.target.value })}>
+              <option value="not_started">Not Started</option><option value="in_progress">In Progress</option><option value="delayed">Delayed</option><option value="completed">Completed</option>
+            </select></Field>
+          </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setResched(null)}>Cancel</Button>
-            <Button type="submit" variant="accent">Update Dates</Button>
+            <Button type="submit" variant="accent">Save Activity</Button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Add Schedule Activity">
+        {err && <div className="mb-3 rounded bg-red-50 p-3 text-xs text-red-700">{err}</div>}
+        <form onSubmit={submitAddActivity} className="space-y-4">
+          <Field label="Activity Name"><input required className={inputCls} value={newAct.name} onChange={(e) => setNewAct({ ...newAct, name: e.target.value })} placeholder="Exterior Curtain Wall Install" /></Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Phase"><input className={inputCls} value={newAct.phase} onChange={(e) => setNewAct({ ...newAct, phase: e.target.value })} /></Field>
+            <Field label="Assigned Team"><input className={inputCls} value={newAct.assigned_team} onChange={(e) => setNewAct({ ...newAct, assigned_team: e.target.value })} /></Field>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Planned Start"><input type="date" required className={inputCls} value={newAct.planned_start} onChange={(e) => setNewAct({ ...newAct, planned_start: e.target.value })} /></Field>
+            <Field label="Planned End"><input type="date" required className={inputCls} value={newAct.planned_end} onChange={(e) => setNewAct({ ...newAct, planned_end: e.target.value })} /></Field>
+          </div>
+          <Field label="Depends On (Optional)">
+            <select className={inputCls} value={newAct.depends_on} onChange={(e) => setNewAct({ ...newAct, depends_on: e.target.value })}>
+              <option value="">No dependency</option>
+              {activities.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+          </Field>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={() => setAddOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="accent">Create Activity</Button>
           </div>
         </form>
       </Modal>
