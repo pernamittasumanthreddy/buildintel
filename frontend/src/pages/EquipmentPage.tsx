@@ -10,6 +10,8 @@ export const EquipmentPage: React.FC = () => {
   const [maintenance, setMaintenance] = useState<any[]>([]);
   const [summary, setSummary] = useState<any>({});
   const [modal, setModal] = useState(false);
+  const [maintModal, setMaintModal] = useState(false);
+  const [maintForm, setMaintForm] = useState({ equipment: '', maintenance_type: 'preventive', scheduled_date: new Date().toISOString().slice(0, 10), cost: 1200, technician: '', description: '' });
   const [assignModal, setAssignModal] = useState<any>(null);
   const [assignForm, setAssignForm] = useState({ project: '', assigned_from: new Date().toISOString().slice(0, 10), hours_used: 40, notes: '' });
   const [err, setErr] = useState('');
@@ -57,13 +59,27 @@ export const EquipmentPage: React.FC = () => {
     load();
   };
 
+  const saveMaint = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr('');
+    try {
+      await api.post('/equipment/maintenance/', { ...maintForm, equipment: Number(maintForm.equipment) });
+      setMaintModal(false);
+      load();
+    } catch (error) { setErr(getErrorMessage(error)); }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Module 04 • Fleet"
         title="Equipment Allocation"
         subtitle="Monitor crane, excavator, loader, and mixer assignments, utilization percentages, operating costs, and maintenance schedules."
-        actions={<Button variant="accent" onClick={() => setModal(true)}><Plus className="h-4 w-4" /> Register Equipment</Button>}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => { setErr(''); setMaintModal(true); }}><Wrench className="h-4 w-4" /> Schedule Service</Button>
+            <Button variant="accent" onClick={() => setModal(true)}><Plus className="h-4 w-4" /> Register Equipment</Button>
+          </>
+        }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -163,6 +179,27 @@ export const EquipmentPage: React.FC = () => {
             <Field label="Utilization %"><input type="number" className={inputCls} value={form.utilization_percent} onChange={(e) => setForm({ ...form, utilization_percent: Number(e.target.value) })} /></Field>
           </div>
           <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setModal(false)}>Cancel</Button><Button type="submit" variant="accent">Save Asset</Button></div>
+        </form>
+      </Modal>
+      <Modal open={maintModal} onClose={() => setMaintModal(false)} title="Schedule Equipment Maintenance" maxWidth="max-w-md">
+        {err && <div className="mb-3 rounded bg-red-50 p-3 text-xs text-red-700">{err}</div>}
+        <form onSubmit={saveMaint} className="space-y-4">
+          <Field label="Equipment"><select required className={inputCls} value={maintForm.equipment} onChange={(e) => setMaintForm({ ...maintForm, equipment: e.target.value })}>
+            <option value="">Select asset...</option>
+            {assets.map((eq) => <option key={eq.id} value={eq.id}>{eq.asset_code} — {eq.name}</option>)}
+          </select></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Type"><select className={inputCls} value={maintForm.maintenance_type} onChange={(e) => setMaintForm({ ...maintForm, maintenance_type: e.target.value })}>
+              <option value="preventive">Preventive</option><option value="repair">Repair</option><option value="inspection">Inspection</option>
+            </select></Field>
+            <Field label="Scheduled Date"><input type="date" required className={inputCls} value={maintForm.scheduled_date} onChange={(e) => setMaintForm({ ...maintForm, scheduled_date: e.target.value })} /></Field>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Est. Cost ($)"><input type="number" className={inputCls} value={maintForm.cost} onChange={(e) => setMaintForm({ ...maintForm, cost: Number(e.target.value) })} /></Field>
+            <Field label="Technician"><input className={inputCls} value={maintForm.technician} onChange={(e) => setMaintForm({ ...maintForm, technician: e.target.value })} /></Field>
+          </div>
+          <Field label="Description"><textarea rows={2} className={inputCls} value={maintForm.description} onChange={(e) => setMaintForm({ ...maintForm, description: e.target.value })} /></Field>
+          <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setMaintModal(false)}>Cancel</Button><Button type="submit" variant="accent">Schedule</Button></div>
         </form>
       </Modal>
     </div>
