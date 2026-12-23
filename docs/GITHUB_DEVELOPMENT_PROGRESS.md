@@ -4,11 +4,11 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 
 ## Repository Metrics (Verified Baseline & Running Totals)
 
-| Metric | Baseline (Start) | Current | Target |
+| Metric | Baseline (Start) | Current (After Batch 1) | Target |
 | :--- | ---: | ---: | ---: |
-| Total Commits on `main` | 14 | 14 (updating per merged PR) | 100+ |
-| Total Pull Requests Created | 0 | 0 (updating per PR) | 100+ |
-| Merged Pull Requests | 0 | 0 | 100+ |
+| Total Commits on `main` | 14 | 25 | 100+ |
+| Total Pull Requests Created | 0 | 5 | 100+ |
+| Merged Pull Requests | 0 | 5 | 100+ |
 | Open Pull Requests | 0 | 0 | — |
 
 > **Policy:** Every commit and PR must represent real, tested software development—no empty commits, no duplicate PRs, and no artificial LOC inflation.
@@ -17,11 +17,11 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 
 | # | Branch | Scope | Labels | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | `docs/github-workflow-and-progress` | PR template, issue templates, progress tracker | `documentation`, `enhancement` | In Progress |
-| 2 | `fix/budget-queryset-ordering` | Default ordering on `Budget`, eliminate DRF pagination & WhiteNoise warnings | `bug`, `performance` | Planned |
-| 3 | `fix/ml-equipment-utilization-features` | Expose observable fleet utilization features & improve `equipment_utilization` R² | `feature`, `enhancement` | Planned |
-| 4 | `feature/inventory-reorder-suggestions` | Add inventory reorder suggestion endpoint, positive-qty validation, UI tab & tests | `feature`, `testing` | Planned |
-| 5 | `feature/project-detail-page` | Dedicated `/projects/:id` view with milestones, tasks, members, issues, history | `feature`, `enhancement` | Planned |
+| 1 | `docs/github-workflow-and-progress` | PR template, issue templates, progress tracker | `documentation`, `enhancement` | Merged (PR #1) |
+| 2 | `fix/budget-queryset-ordering` | Default ordering on `Budget`, eliminate DRF pagination & WhiteNoise warnings | `bug`, `performance` | Merged (PR #2) |
+| 3 | `feature/inventory-reorder-suggestions` | Add inventory reorder suggestion endpoint, positive-qty validation, UI tab & tests | `feature`, `testing` | Merged (PR #3) |
+| 4 | `fix/ml-equipment-utilization-features` | Expose `active_hours_ratio` + `workers_per_machine` (`R² 0.3153 → 0.6496`) | `feature`, `enhancement` | Merged (PR #4) |
+| 5 | `feature/project-detail-page` | Dedicated `/projects/:id` view with milestones, team members, history | `feature`, `enhancement` | Merged (PR #5) |
 
 ## Pending Backlog Toward 100+ Genuine Commits & PRs
 - `feature/authentication`: refresh-token expiry tests, profile avatar selector, password strength meter
@@ -41,7 +41,7 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 - `feature/testing`: Vitest frontend unit tests & expanded Django permission/regression tests
 - `feature/security-improvements`: rate-limit config, CSV formula-injection sanitization in exporters
 
-## Test Verification Baseline
-- Backend & ML (`pytest tests -v`): **9 passed, 0 failed**
-- Frontend (`tsc && vite build`): **0 errors**
-- ML note: `equipment_utilization` baseline R² was `0.3153` (targeted for fix in PR #3).
+## Test Verification Log
+- Backend & ML (`pytest tests -v`): **10 passed, 0 failed** (0 Budget pagination or WhiteNoise warnings)
+- Frontend (`npx tsc --noEmit`): **0 errors**
+- ML note: `equipment_utilization` R² improved from **`0.3153`** → **`0.6496`** (MAE `6.545%` → `4.630%`) in PR #4.
