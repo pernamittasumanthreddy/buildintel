@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.sqlite3
+*.db
+
+# Django
+backend/staticfiles/
+backend/media/
+backend/ml_engine/saved_models/*.joblib
+!backend/ml_engine/saved_models/.gitkeep
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Env & IDE
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+coverage/
+.pytest_cache/
+htmlcov/
