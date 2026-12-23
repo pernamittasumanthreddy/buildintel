@@ -4,11 +4,11 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 
 ## Repository Metrics (Verified Baseline & Running Totals)
 
-| Metric | Baseline (Start) | Current (After Batch 4) | Target |
+| Metric | Baseline (Start) | Current (After Batch 5) | Target |
 | :--- | ---: | ---: | ---: |
-| Total Commits on `main` | 14 | 62 | 100+ |
-| Total Pull Requests Created | 0 | 20 | 100+ |
-| Merged Pull Requests | 0 | 20 | 100+ |
+| Total Commits on `main` | 14 | 72 | 100+ |
+| Total Pull Requests Created | 0 | 25 | 100+ |
+| Merged Pull Requests | 0 | 25 | 100+ |
 | Open Pull Requests | 0 | 0 | — |
 
 > **Policy:** Every commit and PR must represent real, tested software development—no empty commits, no duplicate PRs, and no artificial LOC inflation.
@@ -52,6 +52,16 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 | 18 | `feature/progress-photo-upload` | Project filter, multipart site photo upload & thumbnails in `ProgressPage` | `feature`, `enhancement` | Merged (PR #18) |
 | 19 | `feature/settings-security-ux` | Avatar color swatch picker & live password strength meter in `SettingsPage` | `feature`, `enhancement` | Merged (PR #19) |
 | 20 | `test/rbac-and-regression-suite` | 7 RBAC, privilege escalation, token blacklist & tenant isolation tests | `testing`, `security` | Merged (PR #20) |
+
+## Batch 5 — Resilience, Admin Settings, Suppliers, Payroll & ML Unit Tests
+
+| # | Branch | Scope | Labels | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| 21 | `feature/ui-error-boundary` | React `ErrorBoundary` recovery screen wrapping app root | `enhancement`, `feature` | Merged (PR #21) |
+| 22 | `feature/admin-org-settings-ui` | Organization alert threshold & settings modal in `AdminPage` | `feature`, `enhancement` | Merged (PR #22) |
+| 23 | `feature/inventory-supplier-modal` | Add Supplier registration modal in `InventoryPage` | `feature`, `enhancement` | Merged (PR #23) |
+| 24 | `feature/labour-wage-generation` | Atomic `generate-payroll` endpoint aggregating attendance logs + test | `feature`, `testing` | Merged (PR #24) |
+| 25 | `test/ml-pipeline-unit-tests` | 5 pure unit tests for cleaner, features, validator, metrics & explainers | `testing`, `documentation` | Merged (PR #25) |
 
 ## Pending Backlog Toward 100+ Genuine Commits & PRs
 - `feature/authentication`: refresh-token expiry tests, profile avatar selector, password strength meter
