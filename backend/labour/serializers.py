@@ -39,6 +39,17 @@ class AttendanceSerializer(serializers.ModelSerializer):
         ]
 
 
+    def validate_hours_worked(self, value):
+        if value < 0 or value > 24:
+            raise serializers.ValidationError("Hours worked must be between 0 and 24.")
+        return value
+
+    def validate_overtime_hours(self, value):
+        if value < 0 or value > 16:
+            raise serializers.ValidationError("Overtime hours must be between 0 and 16.")
+        return value
+
+
 class WageRecordSerializer(serializers.ModelSerializer):
     labourer_name = serializers.CharField(source="labourer.full_name", read_only=True)
     project_name = serializers.CharField(source="project.name", read_only=True)
