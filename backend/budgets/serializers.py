@@ -87,3 +87,8 @@ class FinancialTransactionSerializer(serializers.ModelSerializer):
             "id", "project", "project_name", "expense", "direction", "category",
             "amount", "transaction_date", "reference", "notes", "created_at",
         ]
+
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Transaction amount must be greater than zero.")
+        return value
