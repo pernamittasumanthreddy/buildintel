@@ -16,6 +16,22 @@ class EquipmentSerializer(serializers.ModelSerializer):
         ]
 
 
+    def validate_utilization_percent(self, value):
+        if value < 0 or value > 100:
+            raise serializers.ValidationError("Utilization percent must be between 0 and 100.")
+        return value
+
+    def validate_daily_rental_rate(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Daily rental rate cannot be negative.")
+        return value
+
+    def validate_operating_cost_per_hour(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Operating cost per hour cannot be negative.")
+        return value
+
+
 class EquipmentAssignmentSerializer(serializers.ModelSerializer):
     equipment_name = serializers.CharField(source="equipment.name", read_only=True)
     project_name = serializers.CharField(source="project.name", read_only=True)
