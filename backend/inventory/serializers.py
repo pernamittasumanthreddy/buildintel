@@ -42,6 +42,22 @@ class MaterialSerializer(serializers.ModelSerializer):
         ]
 
 
+    def validate_unit_price(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Unit price cannot be negative.")
+        return value
+
+    def validate_available_quantity(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Available quantity cannot be negative.")
+        return value
+
+    def validate_minimum_stock_level(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Minimum stock level cannot be negative.")
+        return value
+
+
 class InventoryTransactionSerializer(serializers.ModelSerializer):
     material_name = serializers.CharField(source="material.name", read_only=True)
     material_unit = serializers.CharField(source="material.unit", read_only=True)
