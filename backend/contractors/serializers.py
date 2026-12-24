@@ -12,6 +12,12 @@ class ContractorPaymentSerializer(serializers.ModelSerializer):
         fields = ["id", "agreement", "contractor_name", "project_name", "amount", "payment_date", "reference", "milestone_note", "created_at"]
 
 
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Payment amount must be greater than zero.")
+        return value
+
+
 class ContractorAgreementSerializer(serializers.ModelSerializer):
     contractor_name = serializers.CharField(source="contractor.company_name", read_only=True)
     project_name = serializers.CharField(source="project.name", read_only=True)
