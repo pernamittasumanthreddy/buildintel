@@ -60,6 +60,16 @@ class ContractorSerializer(serializers.ModelSerializer):
             "is_active", "active_contracts", "total_contract_value", "total_paid", "created_at",
         ]
 
+    def validate_performance_rating(self, value):
+        if value < 0 or value > 5:
+            raise serializers.ValidationError("Performance rating must be between 0 and 5.")
+        return value
+
+    def validate_on_time_delivery_rate(self, value):
+        if value < 0 or value > 100:
+            raise serializers.ValidationError("On-time delivery rate must be between 0 and 100.")
+        return value
+
     def get_active_contracts(self, obj):
         return obj.agreements.filter(status="active").count()
 
