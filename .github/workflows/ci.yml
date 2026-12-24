@@ -18,19 +18,22 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: pip install -r requirements.txt
-      - name: Run migrations & checks
+        run: |
+          pip install -r requirements.txt
+          pip install pytest-cov
+      - name: Run Django system checks & migrations
         env:
           DB_ENGINE: sqlite
           DJANGO_DEBUG: "True"
         run: |
           python manage.py check
           python manage.py migrate
-      - name: Run pytest suite
+      - name: Run pytest suite with coverage
+        working-directory: .
         env:
           DB_ENGINE: sqlite
           DJANGO_DEBUG: "True"
-        run: pytest ../tests -v
+        run: pytest tests -v --cov=backend --cov-report=term-missing
 
   frontend-build:
     runs-on: ubuntu-latest
@@ -43,4 +46,7 @@ jobs:
         with:
           node-version: "20"
       - run: npm install
-      - run: npm run build
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Vite production build
+        run: npm run build
