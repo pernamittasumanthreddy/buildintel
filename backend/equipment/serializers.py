@@ -64,3 +64,13 @@ class MaintenanceRecordSerializer(serializers.ModelSerializer):
             "id", "equipment", "equipment_name", "maintenance_type", "scheduled_date",
             "completed_date", "cost", "downtime_hours", "technician", "description", "is_completed", "created_at",
         ]
+
+    def validate_cost(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Maintenance cost cannot be negative.")
+        return value
+
+    def validate_downtime_hours(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Downtime hours cannot be negative.")
+        return value
