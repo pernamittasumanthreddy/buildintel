@@ -69,6 +69,11 @@ class ExpenseSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["recorded_by", "created_at"]
 
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Expense amount must be greater than zero.")
+        return value
+
     def get_recorded_by_name(self, obj):
         return obj.recorded_by.full_name if obj.recorded_by else "System"
 
