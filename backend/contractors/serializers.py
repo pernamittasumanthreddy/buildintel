@@ -27,6 +27,20 @@ class ContractorAgreementSerializer(serializers.ModelSerializer):
         ]
 
 
+    def validate(self, attrs):
+        start = attrs.get("start_date", getattr(self.instance, "start_date", None))
+        end = attrs.get("end_date", getattr(self.instance, "end_date", None))
+        if start and end and end < start:
+            raise serializers.ValidationError({"end_date": "Agreement end date must be on or after start date."})
+        val = attrs.get("estimated_value", getattr(self.instance, "estimated_value", 1))
+        if val is not None and float(val) <= 0:
+            raise serializers.ValidationError({"estimated_value": "Estimated value must be greater than zero."})
+        comp = attrs.get("work_completion_percent")
+        if comp is not None and (float(comp) < 0 or float(comp) > 100):
+            raise serializers.ValidationError({"work_completion_percent": "Completion percent must be between 0 and 100."})
+        return attrs
+
+
 class ContractorSerializer(serializers.ModelSerializer):
     active_contracts = serializers.SerializerMethodField()
     total_contract_value = serializers.SerializerMethodField()
