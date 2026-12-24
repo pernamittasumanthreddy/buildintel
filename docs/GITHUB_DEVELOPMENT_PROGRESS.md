@@ -4,11 +4,11 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 
 ## Repository Metrics (Verified Baseline & Running Totals)
 
-| Metric | Baseline (Start) | Current (After Batch 5) | Target |
+| Metric | Baseline (Start) | Current (After Batch 8) | Target |
 | :--- | ---: | ---: | ---: |
-| Total Commits on `main` | 14 | 72 | 100+ |
-| Total Pull Requests Created | 0 | 25 | 100+ |
-| Merged Pull Requests | 0 | 25 | 100+ |
+| Total Commits on `main` | 14 | 103 | 100+ |
+| Total Pull Requests Created | 0 | 40 | 100+ |
+| Merged Pull Requests | 0 | 40 | 100+ |
 | Open Pull Requests | 0 | 0 | — |
 
 > **Policy:** Every commit and PR must represent real, tested software development—no empty commits, no duplicate PRs, and no artificial LOC inflation.
@@ -62,6 +62,36 @@ Tracks verified Git commits, pull requests, feature branches, module completion,
 | 23 | `feature/inventory-supplier-modal` | Add Supplier registration modal in `InventoryPage` | `feature`, `enhancement` | Merged (PR #23) |
 | 24 | `feature/labour-wage-generation` | Atomic `generate-payroll` endpoint aggregating attendance logs + test | `feature`, `testing` | Merged (PR #24) |
 | 25 | `test/ml-pipeline-unit-tests` | 5 pure unit tests for cleaner, features, validator, metrics & explainers | `testing`, `documentation` | Merged (PR #25) |
+
+## Batch 6 — Payroll, Maintenance, Search & Contractor Ledger
+
+| # | Branch | Scope | Labels | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| 26 | `feature/labour-payroll-ui` | Generate Payroll modal wired to attendance aggregation API | `feature`, `enhancement` | Merged (PR #26) |
+| 27 | `feature/labour-wage-mark-paid` | `mark-paid` API endpoint & button for pending wage records | `feature`, `enhancement` | Merged (PR #27) |
+| 28 | `feature/equipment-maintenance-modal` | Schedule Maintenance modal connected to `/equipment/maintenance/` | `feature`, `enhancement` | Merged (PR #28) |
+| 29 | `feature/inventory-search-filter` | Instant SKU/name search & category filter bar in `InventoryPage` | `feature`, `enhancement` | Merged (PR #29) |
+| 30 | `feature/contractor-payments-tab` | Live contractor payment ledger history table in `ContractorsPage` | `feature`, `enhancement` | Merged (PR #30) |
+
+## Batch 7 — Exports, Delay Chart, Approvals, Accessibility & Health
+
+| # | Branch | Scope | Labels | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| 31 | `feature/projects-export-shortcut` | Quick CSV & PDF export shortcuts on `ProjectsPage` | `feature`, `enhancement` | Merged (PR #31) |
+| 32 | `feature/dashboard-delay-chart` | Render live `delay_analysis` & weather impact chart on `DashboardPage` | `feature`, `enhancement` | Merged (PR #32) |
+| 33 | `feature/budgets-expense-approval` | Expense approval badge & toggle action in `BudgetsPage` | `feature`, `enhancement` | Merged (PR #33) |
+| 34 | `feature/auth-accessibility` | Alert roles, `aria-live`, and `autoComplete` on auth forms | `accessibility`, `enhancement` | Merged (PR #34) |
+| 35 | `feature/api-health-ml-status` | ML artifact readiness & `X-API-Version` header in `/api/health/` | `feature`, `enhancement` | Merged (PR #35) |
+
+## Batch 8 — Documentation, CI Coverage, Docker Fix & Report Verification
+
+| # | Branch | Scope | Labels | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| 36 | `docs/api-reference` | Complete REST API reference (`docs/API_REFERENCE.md`) | `documentation` | Merged (PR #36) |
+| 37 | `docs/deployment-guide` | Production Docker/Postgres/Redis/backup/ML guide (`docs/DEPLOYMENT.md`) | `documentation` | Merged (PR #37) |
+| 38 | `feature/ci-pytest-coverage` | `pytest-cov` coverage & explicit `tsc --noEmit` step in CI | `testing`, `enhancement` | Merged (PR #38) |
+| 39 | `feature/prod-env-template` | Fix `Dockerfile.frontend` build context & add `.env.production.example` | `bug`, `enhancement` | Merged (PR #39) |
+| 40 | `test/health-and-exports-suite` | 10 tests verifying health endpoint + all 8 reports in CSV/XLSX/PDF | `testing`, `documentation` | Merged (PR #40) |
 
 ## Pending Backlog Toward 100+ Genuine Commits & PRs
 - `feature/authentication`: refresh-token expiry tests, profile avatar selector, password strength meter
