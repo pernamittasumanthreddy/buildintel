@@ -48,6 +48,11 @@ class ProjectTaskSerializer(serializers.ModelSerializer):
             "completion_percent", "created_at", "updated_at",
         ]
 
+    def validate_completion_percent(self, value):
+        if value < 0 or value > 100:
+            raise serializers.ValidationError("Completion percent must be between 0 and 100.")
+        return value
+
     def get_assigned_to_name(self, obj):
         return obj.assigned_to.full_name if obj.assigned_to else "Unassigned"
 
