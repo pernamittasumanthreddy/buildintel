@@ -1,7 +1,9 @@
 from datetime import date, timedelta
+import pytest
 from projects.serializers import ProjectMilestoneSerializer, ProjectSerializer, ProjectTaskSerializer
 
 
+@pytest.mark.django_db
 def test_project_serializer_rejects_inverted_dates_and_negative_budget():
     s = ProjectSerializer(data={
         "code": "P-1", "name": "Bad Dates", "location": "X",
@@ -22,6 +24,7 @@ def test_project_serializer_rejects_inverted_dates_and_negative_budget():
     assert "estimated_budget" in s2.errors
 
 
+@pytest.mark.django_db
 def test_milestone_and_task_percentage_bounds():
     ms = ProjectMilestoneSerializer(data={"project": 1, "title": "M1", "due_date": date.today().isoformat(), "weight_percent": 150})
     assert not ms.is_valid() and "weight_percent" in ms.errors
