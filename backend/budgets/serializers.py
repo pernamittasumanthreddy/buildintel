@@ -26,6 +26,16 @@ class BudgetSerializer(serializers.ModelSerializer):
             "cost_variance", "category_comparison", "updated_at",
         ]
 
+    def validate(self, attrs):
+        for field in (
+            "material_estimated", "labour_estimated", "equipment_estimated",
+            "transport_estimated", "contractor_estimated", "misc_estimated", "contingency_estimated",
+        ):
+            val = attrs.get(field)
+            if val is not None and float(val) < 0:
+                raise serializers.ValidationError({field: "Estimated amount cannot be negative."})
+        return attrs
+
     def get_category_comparison(self, obj):
         actuals = dict(
             obj.project.expenses.values("category").annotate(total=Sum("amount")).values_list("category", "total")
