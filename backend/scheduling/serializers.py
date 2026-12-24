@@ -40,3 +40,10 @@ class ProjectScheduleSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProjectSchedule
         fields = ["id", "project", "project_name", "baseline_start", "baseline_end", "notes", "activities", "updated_at"]
+
+    def validate(self, attrs):
+        start = attrs.get("baseline_start", getattr(self.instance, "baseline_start", None))
+        end = attrs.get("baseline_end", getattr(self.instance, "baseline_end", None))
+        if start and end and end < start:
+            raise serializers.ValidationError({"baseline_end": "Baseline end date must be on or after start date."})
+        return attrs
