@@ -30,6 +30,11 @@ class ProjectMilestoneSerializer(serializers.ModelSerializer):
             "completed_date", "status", "weight_percent", "order", "created_at", "updated_at",
         ]
 
+    def validate_weight_percent(self, value):
+        if value <= 0 or value > 100:
+            raise serializers.ValidationError("Milestone weight must be between 0 and 100.")
+        return value
+
 
 class ProjectTaskSerializer(serializers.ModelSerializer):
     project_name = serializers.CharField(source="project.name", read_only=True)
