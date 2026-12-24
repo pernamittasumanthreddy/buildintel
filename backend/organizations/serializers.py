@@ -62,6 +62,12 @@ class OrganizationSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["slug", "created_at", "updated_at"]
 
+    def validate_currency(self, value):
+        code = (value or "").strip().upper()
+        if len(code) != 3 or not code.isalpha():
+            raise serializers.ValidationError("Currency must be a 3-letter ISO code (e.g., USD, INR, EUR).")
+        return code
+
     def create(self, validated_data):
         base_slug = slugify(validated_data["name"])
         slug = base_slug
