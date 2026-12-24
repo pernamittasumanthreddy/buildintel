@@ -44,6 +44,17 @@ class EquipmentAssignmentSerializer(serializers.ModelSerializer):
         ]
 
 
+    def validate(self, attrs):
+        start = attrs.get("assigned_from", getattr(self.instance, "assigned_from", None))
+        end = attrs.get("assigned_until", getattr(self.instance, "assigned_until", None))
+        if start and end and end < start:
+            raise serializers.ValidationError({"assigned_until": "End date must be on or after assignment start date."})
+        hours = attrs.get("hours_used")
+        if hours is not None and float(hours) < 0:
+            raise serializers.ValidationError({"hours_used": "Hours used cannot be negative."})
+        return attrs
+
+
 class MaintenanceRecordSerializer(serializers.ModelSerializer):
     equipment_name = serializers.CharField(source="equipment.name", read_only=True)
 
