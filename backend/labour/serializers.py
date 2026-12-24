@@ -62,3 +62,13 @@ class WageRecordSerializer(serializers.ModelSerializer):
             "gross_amount", "deductions", "net_amount", "payment_status", "paid_date", "created_at",
         ]
         read_only_fields = ["net_amount", "created_at"]
+
+    def validate(self, attrs):
+        start = attrs.get("period_start", getattr(self.instance, "period_start", None))
+        end = attrs.get("period_end", getattr(self.instance, "period_end", None))
+        if start and end and end < start:
+            raise serializers.ValidationError({"period_end": "Period end date must be on or after start date."})
+        deductions = attrs.get("deductions")
+        if deductions is not None and float(deductions) < 0:
+            raise serializers.ValidationError({"deductions": "Deductions cannot be negative."})
+        return attrs
