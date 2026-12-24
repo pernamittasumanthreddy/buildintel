@@ -18,6 +18,22 @@ class OrganizationSettingsSerializer(serializers.ModelSerializer):
         ]
 
 
+    def validate_fiscal_year_start_month(self, value):
+        if value < 1 or value > 12:
+            raise serializers.ValidationError("Fiscal year start month must be between 1 and 12.")
+        return value
+
+    def validate_budget_overrun_threshold_percent(self, value):
+        if value < 0 or value > 100:
+            raise serializers.ValidationError("Overrun threshold must be between 0 and 100.")
+        return value
+
+    def validate_default_contingency_percent(self, value):
+        if value < 0 or value > 50:
+            raise serializers.ValidationError("Default contingency must be between 0 and 50.")
+        return value
+
+
 class OrganizationSerializer(serializers.ModelSerializer):
     settings = OrganizationSettingsSerializer(read_only=True)
     user_count = serializers.IntegerField(source="users.count", read_only=True)
