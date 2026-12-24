@@ -14,6 +14,11 @@ class SupplierSerializer(serializers.ModelSerializer):
             "purchase_count", "created_at",
         ]
 
+    def validate_rating(self, value):
+        if value < 0 or value > 5:
+            raise serializers.ValidationError("Supplier rating must be between 0 and 5.")
+        return value
+
     def get_total_spend(self, obj):
         from django.db.models import Sum
         return float(obj.transactions.filter(transaction_type="purchase").aggregate(t=Sum("total_cost"))["t"] or 0)
