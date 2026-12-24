@@ -16,6 +16,17 @@ class LabourerSerializer(serializers.ModelSerializer):
         ]
 
 
+    def validate_daily_wage(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Daily wage cannot be negative.")
+        return value
+
+    def validate_hourly_rate(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Hourly rate cannot be negative.")
+        return value
+
+
 class AttendanceSerializer(serializers.ModelSerializer):
     labourer_name = serializers.CharField(source="labourer.full_name", read_only=True)
     project_name = serializers.CharField(source="project.name", read_only=True)
