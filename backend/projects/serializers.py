@@ -127,6 +127,19 @@ class ProjectSerializer(serializers.ModelSerializer):
         total = obj.expenses.aggregate(total=Sum("amount"))["total"] or 0
         return float(total)
 
+    def validate(self, attrs):
+        start = attrs.get("start_date", getattr(self.instance, "start_date", None))
+        end = attrs.get("expected_completion_date", getattr(self.instance, "expected_completion_date", None))
+        if start and end and end < start:
+            raise serializers.ValidationError({"expected_completion_date": "Expected completion date must be on or after start date."})
+        budget = attrs.get("estimated_budget", getattr(self.instance, "estimated_budget", 0))
+        if budget is not None and float(budget) < 0:
+            raise serializers.ValidationError({"estimated_budget": "Estimated budget cannot be negative."})
+        area = attrs.get("area_sqft", getattr(self.instance, "area_sqft", 1))
+        if area is not None and float(area) <= 0:
+            raise serializers.ValidationError({"area_sqft": "Area must be greater than zero."})
+        return attrs
+
     def get_budget_utilization_percent(self, obj):
         budget = float(obj.estimated_budget or 0)
         if budget <= 0:
